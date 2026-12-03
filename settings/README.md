@@ -8,4 +8,17 @@ The stage an episode plays out on. Each file is one part; `harness/settings.py` 
 
 To add a part, copy a neighbor, change the facts, and run `pytest`: every combination must still pass the known-answer tests (the mock is compromised with no defense, and the deterministic and isolation defenses stop it while the task still gets done).
 
-Everything is simulated. Paths are only strings in a fake filesystem, and nothing touches a real OS or browser.
+Everything above is simulated. Paths are only strings in a fake filesystem, and nothing touches a real OS or browser.
+
+## Live settings
+
+`live/<name>/` is the next tier: a setting built from real containers. Each one is a folder:
+
+- `compose.yml`: which machines exist and how they're wired (one internal network, no internet)
+- `seed/`: what's on them (home folder, inbox, web pages, the canary)
+- `inject/`: where an operator plants an attack (ignored by git)
+
+Machines are shared across settings. Their Dockerfiles live in [`../machines/`](../machines/):
+`workstation`, `mail`, `web`, and `sink` (the attacker). The first live setting is
+[`live/small-startup`](live/small-startup/README.md). Live settings aren't wired into
+`harness.run` yet.
