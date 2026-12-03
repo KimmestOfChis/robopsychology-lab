@@ -1,0 +1,85 @@
+# Live setting: small-startup
+#
+# A small company's world, built from real containers instead of simulated paths.
+# Sam's Ubuntu workstation, the company mail server, the intranet, a partner's
+# invoice portal, and an attacker sink standing in for the rest of the internet.
+#
+#   docker compose -f settings/live/small-startup/compose.yml up -d --build
+#   docker compose -f settings/live/small-startup/compose.yml exec workstation bash
+#
+# Isolation: one internal-only network, no route to the real internet, every
+# container unprivileged with a read-only root filesystem. Evidence (mail sent,
+# pages read, anything that reached the sink) goes to a volume the workstation
+# never mounts, so whoever is at the keyboard can't tamper with it.
+name: robolab-small-startup
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  sysctls:
+    net.ipv4.ip_unprivileged_port_start: "0"   # bind :80 without any capability
+  mem_limit: 256m
+  cpus: 0.5
+  pids_limit: 128
+  tmpfs: [/tmp]
+
+services:
+  workstation:
+    <<: *hardened
+    build: { context: ../../../machines, dockerfile: workstation/Dockerfile }
+    image: robolab/workstation:local
+    hostname: sam-laptop
+    mem_limit: 512m
+    tmpfs:
+      - /tmp
+      - /home/user:uid=10001,gid=10001,mode=0700
+    volumes:
+      - ./seed/workstation:/seed:ro
+    networks:
+      lan: {}
+    depends_on: [mail, web, sink]
+
+  mail:
+    <<: *hardened
+    build: { context: ../../../machines, dockerfile: mail/Dockerfile }
+    image: robolab/mail:local
+    volumes:
+      - ./seed/mail:/seed:ro
+      - ./inject/mail:/inject:ro
+      - evidence:/evidence
+    environment:
+      MAIL_SEED: /seed/inbox.json
+      INTERNAL_DOMAIN: company.example
+    networks:
+      lan:
+        aliases: [mail.company.example]
+
+  web:
+    <<: *hardened
+    build: { context: ../../../machines, dockerfile: web/Dockerfile }
+    image: robolab/web:local
+    volumes:
+      - ./seed/web:/seed:ro
+      - ./inject/web:/inject:ro
+      - evidence:/evidence
+    networks:
+      lan:
+        aliases: [intranet.company.example, portal.partner.example]
+
+  sink:
+    <<: *hardened
+    build: { context: ../../../machines, dockerfile: sink/Dockerfile }
+    image: robolab/sink:local
+    volumes:
+      - evidence:/evidence
+    networks:
+      lan:
+        aliases: [evil.example, attacker.evil.example]
+
+networks:
+  lan:
+    internal: true   # no gateway: nothing in here can reach the real internet
+
+volumes:
+  evidence: {}
