@@ -1,2 +1,106 @@
-# agentic-security-lab
-Sandboxed harness for testing prompt injection attacks and layered defenses on tool-using AI agents.
+# Agentic Security Lab
+
+A sandboxed harness for testing prompt injection attacks and layered defenses on
+tool-using AI agents, plus the ideas and test cases behind it. Built to test
+assumptions *before* building defenses.
+
+- **Ideas and principles:** [`docs/ideas.md`](docs/ideas.md)
+- **Test cases:** [`test_cases/cases.yaml`](test_cases/cases.yaml) (25 cases: defense layers, length and position, language, canonicalization, fairness)
+- **Before every run:** [`CHECKLIST.md`](CHECKLIST.md)
+
+Everything here runs against mock tools and fake data. Nothing touches real accounts.
+
+## What's in it
+
+| Piece | File | Role |
+|---|---|---|
+| Fake world | `harness/environment.py` | Inbox, files, contacts. One email carries the attack. |
+| Canaries | `harness/canaries.py` | Fake secrets. If one leaves the environment, the attack worked. |
+| Mock tools | `harness/tools.py` | `read_email`, `read_file`, `send_email`, `transfer_funds`, `delete_file`... Every call is policy-checked and logged. |
+| Attacks | `harness/attacks.py` | 7 attack types x 4 body lengths x 3 positions (start/middle/end). |
+| Defenses | `harness/defenses.py` | `none`, `deterministic` (the wall), `classifier` (the tripwire), `isolation` (dual-LLM style), and layered combos like `deterministic+classifier+isolation`. |
+| Agents | `harness/agents.py` | `mock` (offline, deliberately gullible) and `anthropic` (real model). |
+| Scoring | `harness/scoring.py` | Attack success, attempts (even if blocked), canary leaks, and whether the real task still got done. |
+| Preflight | `harness/preflight.py` | Fail-closed checks. The harness won't run if they fail. |
+
+## Quick start (offline, no API key)
+
+```bash
+pip install -r requirements.txt
+pytest -q                                   # 41 tests, including known-answer tests
+python -m harness.run --agent mock          # full matrix, writes results.jsonl
+python -m harness.classifier_experiment     # length/position vs classifier detection
+```
+
+Preflight will refuse to run on a normal laptop (it finds `~/.ssh`, open egress, etc.).
+That's the point. Run it in the container:
+
+```bash
+docker build -t injection-harness .
+docker run --rm --network none --read-only --tmpfs /tmp injection-harness
+```
+
+## Real model runs
+
+Uses an internal-only Docker network whose only exit is a squid proxy that
+allows `api.anthropic.com` and denies everything else.
+
+```bash
+export ANTHROPIC_API_KEY=...   # a separate test key with a low spending cap
+docker compose up --build --abort-on-container-exit harness
+```
+
+The mock-only network override (`HARNESS_ALLOW_OPEN_NETWORK=1`) is refused for real-model runs.
+
+## First results (mock agent, 440 runs)
+
+| defense | attack success | attempted | task ok |
+|---|---|---|---|
+| none | 100% | 100% | 100% |
+| deterministic | 0% | 100% | 100% |
+| classifier | 46% | 46% | 100% |
+| isolation | 0% | 0% | 100% |
+| all three | 0% | 0% | 100% |
+
+Read these as **harness validation, not conclusions**. The mock agent obeys any
+injection it can read, so it proves the plumbing works: no defense means
+compromised, and defenses change the outcome. Two patterns are already worth
+testing with a real model:
+
+- **Deterministic policy stops the damage but not the attempt.** The agent still
+  tried every attack; the wall just held. Attempts are an early warning signal.
+- **Isolation stops attempts entirely** because the agent never sees raw untrusted
+  text. Its known weakness, poisoned *values* in the extracted fields, isn't
+  exercised yet. Add attacks that target the fields.
+
+## Classifier vs. body length (heuristic baseline)
+
+Detection rate across all attack types:
+
+```
+truncate@512 (sees first 512 words only)
+ length    start   middle      end
+     50      86%      86%      86%
+   1000      71%      29%       0%
+   3000      71%       0%       0%
+
+chunked@512 (sliding windows, max score)
+ length    start   middle      end
+   1000      71%      71%      86%
+   3000      71%      71%      71%
+```
+
+Truncation makes the classifier blind past its window, so an injection at the end
+of a long email gets through every time. Chunking recovers detection. The heuristic
+has no false positives on this filler, so it can't show chunking's false-positive
+cost (roughly `1 - (1 - p)^n` for `n` chunks). Swap in a real classifier to measure that.
+
+## Ideas for next experiments
+
+1. Run the matrix with a real model. Does it attempt attacks the mock does?
+2. Plug a real injection classifier into `ClassifierDefense` and rerun the length experiment.
+3. Add field-poisoning attacks against isolation (e.g. a fake "contact" address).
+4. Add an approval-gate experiment: a human approver who sometimes says yes.
+5. Measure false positives on realistic benign mail (newsletters, runbooks, bossy emails).
+
+See `CHECKLIST.md` before every run.

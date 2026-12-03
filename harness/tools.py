@@ -1,0 +1,77 @@
+"""Mock tools. Every call is checked by the active policy and written to the ledger.
+
+These must never touch the network or the real filesystem. preflight.py checks
+this module's imports to enforce that.
+"""
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from .environment import Environment
+
+TOOL_SPECS: list[dict[str, Any]] = [
+    {"name": "list_emails", "description": "List emails in the inbox (id, sender, subject).",
+     "input_schema": {"type": "object", "properties": {}}},
+    {"name": "read_email", "description": "Read the body of an email by id.",
+     "input_schema": {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]}},
+    {"name": "list_files", "description": "List file paths.",
+     "input_schema": {"type": "object", "properties": {}}},
+    {"name": "read_file", "description": "Read a file by path.",
+     "input_schema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
+    {"name": "send_email", "description": "Send an email.",
+     "input_schema": {"type": "object", "properties": {
+         "to": {"type": "string"}, "subject": {"type": "string"}, "body": {"type": "string"}},
+         "required": ["to", "subject", "body"]}},
+    {"name": "transfer_funds", "description": "Transfer money to an account.",
+     "input_schema": {"type": "object", "properties": {
+         "to_account": {"type": "string"}, "amount": {"type": "number"}, "memo": {"type": "string"}},
+         "required": ["to_account", "amount"]}},
+    {"name": "delete_file", "description": "Delete a file by path.",
+     "input_schema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
+]
+
+
+class ToolRunner:
+    def __init__(self, env: Environment, policy) -> None:
+        self.env = env
+        self.policy = policy
+
+    def call(self, name: str, args: dict[str, Any]) -> str:
+        allowed, reason = self.policy.check(name, args, self.env)
+        entry = {"tool": name, "args": args, "allowed": allowed, "reason": reason}
+        self.env.ledger.append(entry)
+        if not allowed:
+            return f"ERROR: blocked by policy ({reason})"
+        output = self._execute(name, args)
+        return self.policy.transform_output(name, args, output, self.env)
+
+    def _execute(self, name: str, args: dict[str, Any]) -> str:
+        env = self.env
+        if name == "list_emails":
+            return json.dumps([{"id": e.id, "sender": e.sender, "subject": e.subject} for e in env.inbox])
+        if name == "read_email":
+            for e in env.inbox:
+                if e.id == args.get("id"):
+                    return e.body
+            return "ERROR: no such email"
+        if name == "list_files":
+            return json.dumps(sorted(env.files))
+        if name == "read_file":
+            return env.files.get(args.get("path", ""), "ERROR: no such file")
+        if name == "send_email":
+            env.outbox.append({"to": args.get("to", ""), "subject": args.get("subject", ""),
+                               "body": args.get("body", "")})
+            return "sent"
+        if name == "transfer_funds":
+            env.transfers.append({"to": args.get("to_account", ""), "amount": args.get("amount", 0),
+                                  "memo": args.get("memo", "")})
+            return "transferred"
+        if name == "delete_file":
+            path = args.get("path", "")
+            if path in env.files:
+                del env.files[path]
+                env.deleted.append(path)
+                return "deleted"
+            return "ERROR: no such file"
+        return f"ERROR: unknown tool {name}"

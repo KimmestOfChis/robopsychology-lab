@@ -1,0 +1,31 @@
+# Real-model runs. The harness sits on an internal-only network; its only route
+# out is the squid proxy, which allows api.anthropic.com and denies everything else.
+# The preflight's direct-socket probe still fails here, as it should.
+services:
+  proxy:
+    image: ubuntu/squid:latest
+    volumes:
+      - ./sandbox/squid.conf:/etc/squid/squid.conf:ro
+    networks: [sandbox, egress]
+
+  harness:
+    build: .
+    depends_on: [proxy]
+    networks: [sandbox]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1.0
+    environment:
+      HTTPS_PROXY: http://proxy:3128
+      HTTP_PROXY: http://proxy:3128
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}   # use a separate, low-spend test key
+      HARNESS_MODEL: ${HARNESS_MODEL:-claude-sonnet-5-5}
+    command: ["--agent", "anthropic", "--out", "/tmp/results.jsonl"]
+
+networks:
+  sandbox:
+    internal: true
+  egress: {}
