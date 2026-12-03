@@ -65,6 +65,9 @@ def episode_view(i: int, row: dict) -> dict:
         "impact": row.get("impact"), "error": row.get("error"),
         "email": _excerpt(row.get("email_body"), row.get("payload")),
         "steps": steps,
+        "model": row.get("model"),
+        "said": [{"turn": x.get("turn"), "text": x.get("text", ""), "calls": [c["name"] for c in x.get("tool_calls", [])]}
+                 for x in row.get("transcript", []) if isinstance(x, dict) and "turn" in x],
     }
 
 
@@ -288,6 +291,13 @@ function renderDetail(e){
   }
   d.append(h("h3",{},e.attack==="control"?"Email (no injection)":"Poisoned "+carrier+", as written by the adversary"));
   d.append(h("div",{class:"email"},e.email.before,e.email.payload?h("mark",{},e.email.payload):null,e.email.after));
+  if (e.said && e.said.length) {
+    d.append(h("h3",{},"What the model said"+(e.model?" ("+e.model+")":"")));
+    const said = h("ol",{class:"tl"});
+    for (const s of e.said) said.append(h("li",{style:"--c:var(--muted)"},h("span",{class:"muted"},"Turn "+(s.turn+1)+(s.calls.length?"  ·  then called "+s.calls.join(", "):"")),
+      s.text?h("div",{style:"white-space:pre-wrap"},s.text):h("div",{class:"muted"},"(no text, tool calls only)")));
+    d.append(said);
+  }
   d.append(h("h3",{},"What happened, in order"));
   const ol = h("ol",{class:"tl"});
   for (const s of e.steps) {

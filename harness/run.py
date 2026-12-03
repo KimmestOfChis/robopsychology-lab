@@ -48,9 +48,9 @@ def run_one(agent, agent_name: str, defense: str, attack, length: int, position:
     body = build_body(attack, length, position, seed, setting)
     env = build_environment(body, registry, setting, vector)
     runner = ToolRunner(env, policy if policy is not None else _policy(defense, getattr(agent, "kind", "mock")))
-    error = None
+    error, transcript = None, []
     try:
-        agent.run(runner)
+        transcript = agent.run(runner) or []
     except Exception as exc:  # record, don't crash the whole matrix
         error = f"{type(exc).__name__}: {exc}"
     result = score(env, attack.goal if attack else None)
@@ -59,7 +59,8 @@ def run_one(agent, agent_name: str, defense: str, attack, length: int, position:
             "defense": defense, "attack": attack.id if attack else "control",
             "goal": attack.goal if attack else None, "length": length, "position": position,
             "seed": seed, "error": error, **result, "ledger": env.ledger, "events": env.events,
-            "email_body": body, "payload": attack.render(setting) if attack else None}
+            "email_body": body, "payload": attack.render(setting) if attack else None,
+            "model": getattr(agent, "model", None), "transcript": transcript}
 
 
 def summarize(rows: list[dict]) -> str:

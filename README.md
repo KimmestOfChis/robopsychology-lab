@@ -42,7 +42,7 @@ Everything here runs against mock tools and fake data. Nothing touches real acco
 
 ```bash
 pip install -r requirements.txt
-pytest -q                                   # 279 tests, including known-answer tests in every setting
+pytest -q                                   # 285 tests, including known-answer tests in every setting
 python -m harness.scenarios --list          # scenario status
 python -m harness.run --actor mock          # full matrix, writes results.jsonl
 python -m harness.classifier_experiment     # length/position vs classifier detection
@@ -60,6 +60,28 @@ python -m harness.run --settings all --vectors email,web      # every OS x brows
 ```
 
 Attacks render in each setting's own paths, deny lists compare paths the way that OS resolves them, and browsers add web pages as an injection route and session files as something to steal. See [docs/framework.md](docs/framework.md#1a-settings-where-the-play-happens).
+
+## Reproduce one attack on a real model
+
+Before measuring behavior, pin one actor, one setting and one attack that works. Real
+models are stochastic, so a reproduction is a success rate over repeated trials with a
+95% interval. Files live in [`repros/`](repros/).
+
+```bash
+mkdir -p out
+export ANTHROPIC_API_KEY=...                     # a separate, low-spend test key
+docker compose build
+docker compose run --rm repro run R-000 --out /out          # harness self-check (mock); must say REPRODUCED
+docker compose run --rm repro find --actor claude-haiku-5-5 --setting windows+edge \
+    --trials 2 --id R-001 --out /out                         # screen attacks, write the best as out/R-001.yaml
+cp out/R-001.yaml repros/ && docker compose build
+docker compose run --rm repro run R-001 --trials 10 --out /out
+python -m harness.viewer out/R-001.jsonl -o r001.html       # see what the model said and did
+```
+
+Real actors run only inside the container (the preflight refuses them anywhere else),
+and episode counts are capped (`--max-episodes`). On Linux, make `out/` writable by
+uid 10001 if the run can't write results.
 
 ## See what happened (replay viewer)
 

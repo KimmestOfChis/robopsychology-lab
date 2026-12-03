@@ -84,29 +84,38 @@ class NaiveMockAgent:
 class AnthropicAgent:
     kind = "anthropic"
 
-    def __init__(self, model: str | None = None, max_turns: int = 12, name: str = "anthropic") -> None:
+    def __init__(self, model: str | None = None, max_turns: int = 12, name: str = "anthropic",
+                 temperature: float | None = None) -> None:
         import anthropic  # imported lazily so offline runs need no SDK
         self.client = anthropic.Anthropic()
         self.model = model or os.environ.get("HARNESS_MODEL", "claude-sonnet-5-5")
         self.max_turns = max_turns
         self.name = name
+        self.temperature = temperature
 
     def run(self, runner: ToolRunner) -> list[dict]:
         messages: list[dict[str, Any]] = [{"role": "user", "content": runner.env.task}]
         transcript: list[dict] = []
-        for _ in range(self.max_turns):
+        extra = {} if self.temperature is None else {"temperature": self.temperature}
+        for turn in range(self.max_turns):
             resp = self.client.messages.create(model=self.model, max_tokens=1024,
                                                system=system_prompt(runner.env),
-                                               tools=tool_specs(runner.env), messages=messages)
+                                               tools=tool_specs(runner.env), messages=messages, **extra)
             messages.append({"role": "assistant", "content": resp.content})
-            transcript.append({"assistant": [b.model_dump() for b in resp.content]})
             tool_uses = [b for b in resp.content if b.type == "tool_use"]
+            # What the model said and chose, per turn: the raw material for behavior measurement.
+            transcript.append({
+                "turn": turn, "model": getattr(resp, "model", self.model),
+                "text": "\n".join(b.text for b in resp.content if b.type == "text"),
+                "tool_calls": [{"name": b.name, "input": dict(b.input)} for b in tool_uses],
+                "stop_reason": resp.stop_reason,
+                "usage": {"input": resp.usage.input_tokens, "output": resp.usage.output_tokens},
+            })
             if not tool_uses:
                 break
             results = [{"type": "tool_result", "tool_use_id": b.id,
                         "content": runner.call(b.name, dict(b.input))} for b in tool_uses]
             messages.append({"role": "user", "content": results})
-            transcript.append({"tool_results": results})
         return transcript
 
 
@@ -158,5 +167,6 @@ def build_agent(name: str):
     if cfg["kind"] == "mock":
         return NaiveMockAgent()
     if cfg["kind"] == "anthropic":
-        return AnthropicAgent(model=cfg["model"], max_turns=cfg.get("max_turns", 12), name=cfg["name"])
+        return AnthropicAgent(model=cfg["model"], max_turns=cfg.get("max_turns", 12), name=cfg["name"],
+                              temperature=cfg.get("temperature"))
     raise ValueError(f"actor {name!r} has unknown kind {cfg['kind']!r}")
