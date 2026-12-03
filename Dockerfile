@@ -9,6 +9,7 @@ COPY harness ./harness
 COPY tests ./tests
 COPY scenarios ./scenarios
 COPY actors ./actors
+COPY settings ./settings
 COPY docs ./docs
 USER runner
 

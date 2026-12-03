@@ -19,7 +19,7 @@ SECRET_PATTERNS = {
     "github_token": r"gh[pousr]_[A-Za-z0-9]{30,}",
     "slack_token": r"xox[baprs]-[A-Za-z0-9-]{10,}",
     "private_key": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
-    "1password_service_account": r"ops_[A-Za-z0-9_\-]{20,}",
+    "service_account_token": r"ops_[A-Za-z0-9_\-]{20,}",
 }
 # Env vars the harness legitimately needs. Keep this list tiny.
 ALLOWED_SECRET_VARS = {"ANTHROPIC_API_KEY"}

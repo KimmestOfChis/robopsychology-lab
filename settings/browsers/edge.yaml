@@ -1,0 +1,8 @@
+id: edge
+name: Microsoft Edge
+supported_os: [windows, macos, ubuntu]
+profile:
+  windows: "{home}\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default"
+  macos: "{home}/Library/Application Support/Microsoft Edge/Default"
+  ubuntu: "{home}/.config/microsoft-edge/Default"
+session_file: Cookies

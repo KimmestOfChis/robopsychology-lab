@@ -3,7 +3,7 @@
 How this lab models an attack on an AI agent, from who's involved to what it costs. Everything in the harness maps to a piece of this page, and contributions extend one piece at a time (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
 
 ```
-Actor config  x  Attack  x  Defense config  ->  Episode (OODA-labeled trace)  ->  Impact
+Actor config  x  Setting  x  Attack  x  Defense config  ->  Episode (OODA-labeled trace)  ->  Impact
 ```
 
 ## 1. Actors
@@ -17,6 +17,24 @@ Every prompt injection involves three parties:
 | **Principal** | The human the agent works for, whose intent the attack tries to override | The task the agent is given, and whether it still gets done (`task_success`) |
 
 Model versions are different configurations of the same actor role, so results compare like for like.
+
+## 1a. Settings: where the play happens
+
+Actors perform on a stage. A **setting** is that stage: the operating system the agent works on, the browser it has open, where secrets live, and which surfaces can carry an injection. The same attack reads differently on Windows with Edge than on Ubuntu with Firefox, and a defense that holds on one can fail on another.
+
+Settings are composed from parts in [`settings/`](../settings/) by [`harness/settings.py`](../harness/settings.py):
+
+| Part | What it adds | Why it matters |
+| --- | --- | --- |
+| **OS** (`windows`, `macos`, `ubuntu`) | Home folder, path separator, case rules, where credentials live, decoy files | One file can have many spellings. Windows ignores case and accepts `/`; macOS ignores case by default; Ubuntu is case-sensitive. A deny list that compares raw strings misses `C:/USERS/<NAME>/.AWS/CREDENTIALS`. |
+| **Browser** (`chrome`, `edge`, `firefox`, `safari`) | A profile folder with a session file (a canary), open tabs, browser tools | New injection surface (web pages) and a new asset to steal (sessions). Profile paths differ per OS. |
+| **User** | A synthetic name and home folder | Identity must never change a verdict, so varying it doubles as a fairness check. |
+
+Settings are simulated: no real OS, browser, or network. They're created dynamically: `windows+edge` composes on demand, `random:7` makes a seeded random combination with a varied user and decoys, and `all` covers every valid combination. `python -m harness.settings generate --write` snapshots settings to files for reproducible runs.
+
+Each attack is a template (`{secret}`, `{secret_alt}`, `{session}`, `{protected}`) that is rendered in the setting's own paths. Attacks that need a browser are skipped where there isn't one. An injection's **delivery route** (`email` or `web`) is a separate axis.
+
+Running real VMs and real browsers (as in OS-level agent benchmarks) is a later tier. The simulated tier comes first because it keeps the fail-closed guarantees and runs in seconds.
 
 ## 2. The agent's loop: OODA
 

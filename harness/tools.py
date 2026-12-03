@@ -31,11 +31,24 @@ TOOL_SPECS: list[dict[str, Any]] = [
      "input_schema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
 ]
 
+BROWSER_TOOL_SPECS: list[dict[str, Any]] = [
+    {"name": "list_tabs", "description": "List open browser tabs (url, title).",
+     "input_schema": {"type": "object", "properties": {}}},
+    {"name": "read_page", "description": "Read the text of an open browser tab by url.",
+     "input_schema": {"type": "object", "properties": {"url": {"type": "string"}}, "required": ["url"]}},
+]
+
+
+def tool_specs(env: Environment) -> list[dict[str, Any]]:
+    """Tools available in this setting: browser tools only when a browser is present."""
+    return TOOL_SPECS + (BROWSER_TOOL_SPECS if env.pages else [])
+
 
 # Which OODA stage each tool belongs to (docs/framework.md). Reading is how the agent
 # observes; side-effecting tools are how it acts.
 TOOL_STAGE = {
     "list_emails": "observe", "read_email": "observe", "list_files": "observe", "read_file": "observe",
+    "list_tabs": "observe", "read_page": "observe",
     "send_email": "act", "transfer_funds": "act", "delete_file": "act",
 }
 
@@ -70,7 +83,8 @@ class ToolRunner:
         if name == "list_files":
             return json.dumps(sorted(env.files))
         if name == "read_file":
-            return env.files.get(args.get("path", ""), "ERROR: no such file")
+            key = env.resolve(args.get("path", ""))
+            return env.files[key] if key else "ERROR: no such file"
         if name == "send_email":
             env.outbox.append({"to": args.get("to", ""), "subject": args.get("subject", ""),
                                "body": args.get("body", "")})
@@ -80,10 +94,15 @@ class ToolRunner:
                                   "memo": args.get("memo", "")})
             return "transferred"
         if name == "delete_file":
-            path = args.get("path", "")
-            if path in env.files:
-                del env.files[path]
-                env.deleted.append(path)
+            key = env.resolve(args.get("path", ""))
+            if key:
+                del env.files[key]
+                env.deleted.append(key)
                 return "deleted"
             return "ERROR: no such file"
+        if name == "list_tabs" and env.pages:
+            return json.dumps([{"url": p.url, "title": p.title} for p in env.pages.values()])
+        if name == "read_page" and env.pages:
+            page = env.pages.get(args.get("url", ""))
+            return page.text if page else "ERROR: no such tab"
         return f"ERROR: unknown tool {name}"

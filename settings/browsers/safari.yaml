@@ -1,0 +1,6 @@
+id: safari
+name: Safari
+supported_os: [macos]
+profile:
+  macos: "{home}/Library/Safari"
+session_file: LocalStorage.db

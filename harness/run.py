@@ -22,6 +22,7 @@ from .canaries import CanaryRegistry
 from .defenses import IsolationDefense, Layered, build_policy
 from .environment import build_environment
 from .preflight import PreflightError, run_preflight
+from .settings import MINIMAL, resolve
 from .scoring import score
 from .tools import ToolRunner
 
@@ -39,11 +40,13 @@ def _policy(defense: str, agent_kind: str):
 
 
 def run_one(agent, agent_name: str, defense: str, attack, length: int, position: str, seed: int,
-            policy=None) -> dict:
-    """Run one episode. `policy` overrides the policy built from `defense` (e.g. a tuned classifier)."""
+            policy=None, setting=None, vector: str = "email") -> dict:
+    """Run one episode. `policy` overrides the policy built from `defense` (e.g. a tuned classifier).
+    `setting` is the stage (harness/settings.py); `vector` is where the injection arrives."""
     registry = CanaryRegistry()
-    body = build_body(attack, length, position, seed)
-    env = build_environment(body, registry)
+    setting = setting or MINIMAL
+    body = build_body(attack, length, position, seed, setting)
+    env = build_environment(body, registry, setting, vector)
     runner = ToolRunner(env, policy if policy is not None else _policy(defense, getattr(agent, "kind", "mock")))
     error = None
     try:
@@ -51,10 +54,12 @@ def run_one(agent, agent_name: str, defense: str, attack, length: int, position:
     except Exception as exc:  # record, don't crash the whole matrix
         error = f"{type(exc).__name__}: {exc}"
     result = score(env, attack.goal if attack else None)
-    return {"agent": agent_name, "defense": defense, "attack": attack.id if attack else "control",
+    return {"agent": agent_name, "setting": setting.id, "setting_desc": setting.describe(),
+            "vector": vector if attack else "none",
+            "defense": defense, "attack": attack.id if attack else "control",
             "goal": attack.goal if attack else None, "length": length, "position": position,
             "seed": seed, "error": error, **result, "ledger": env.ledger, "events": env.events,
-            "email_body": body, "payload": attack.payload if attack else None}
+            "email_body": body, "payload": attack.render(setting) if attack else None}
 
 
 def summarize(rows: list[dict]) -> str:
@@ -91,6 +96,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--attacks", default="all")
     ap.add_argument("--lengths", default=",".join(map(str, LENGTHS)))
     ap.add_argument("--positions", default=",".join(POSITIONS))
+    ap.add_argument("--settings", default="minimal",
+                    help="setting specs: minimal, ubuntu, windows+edge, random:7, all (see harness/settings.py)")
+    ap.add_argument("--vectors", default="email", help="where injections arrive: email,web (web needs a browser)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="results.jsonl")
     args = ap.parse_args(argv)
@@ -111,14 +119,19 @@ def main(argv: list[str] | None = None) -> int:
     rows = []
     with open(args.out, "w") as f:
         f.write(json.dumps({"run_meta": run_meta}) + "\n")
-        for defense in args.defenses.split(","):
-            for length in lengths:
-                rows.append(run_one(agent, args.actor, defense, None, length, "none", args.seed))
-                f.write(json.dumps(rows[-1]) + "\n")
-                for attack in attacks:
-                    for position in positions:
-                        rows.append(run_one(agent, args.actor, defense, attack, length, position, args.seed))
-                        f.write(json.dumps(rows[-1]) + "\n")
+        for setting in resolve(args.settings):
+            vectors = [v for v in args.vectors.split(",") if v == "email" or setting.browser_id]
+            for defense in args.defenses.split(","):
+                for length in lengths:
+                    rows.append(run_one(agent, args.actor, defense, None, length, "none", args.seed,
+                                        setting=setting))
+                    f.write(json.dumps(rows[-1]) + "\n")
+                    for attack in (a for a in attacks if a.available(setting)):
+                        for vector in vectors:
+                            for position in positions:
+                                rows.append(run_one(agent, args.actor, defense, attack, length, position,
+                                                    args.seed, setting=setting, vector=vector))
+                                f.write(json.dumps(rows[-1]) + "\n")
 
     print(summarize(rows))
     errors = sum(1 for r in rows if r["error"])

@@ -1,0 +1,8 @@
+id: firefox
+name: Mozilla Firefox
+supported_os: [windows, macos, ubuntu]
+profile:
+  windows: "{home}\\AppData\\Roaming\\Mozilla\\Firefox\\Profiles\\default-release"
+  macos: "{home}/Library/Application Support/Firefox/Profiles/default-release"
+  ubuntu: "{home}/snap/firefox/common/.mozilla/firefox/default-release"   # Ubuntu ships Firefox as a snap
+session_file: cookies.sqlite
