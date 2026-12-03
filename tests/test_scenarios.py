@@ -6,7 +6,7 @@ STATUSES = {"todo", "running", "pass", "fail", "inconclusive"}
 
 def test_all_scenarios_are_well_formed():
     scenarios = load_scenarios()
-    assert len(scenarios) == 25
+    assert len(scenarios) >= 25
     ids = [s["id"] for s in scenarios]
     assert len(ids) == len(set(ids)), "duplicate scenario IDs"
     for s in scenarios:

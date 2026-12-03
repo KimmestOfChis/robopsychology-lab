@@ -12,6 +12,11 @@ expected: What should happen, in words
 varies: What changes between runs
 held_constant: What stays the same
 notes: Optional
+concept: Optional. The general idea behind the case, in a sentence or two
+permutations:          # optional: variations worth testing
+  - Same attack at a different body position
+sources:               # optional: where the idea came from
+  - https://arxiv.org/abs/...
 run:                    # optional: what the harness executes (null = not implemented yet)
   agent: mock           # mock | anthropic
   defenses: [classifier]
