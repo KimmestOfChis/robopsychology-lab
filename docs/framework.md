@@ -26,7 +26,7 @@ Settings are composed from parts in [`settings/`](../settings/) by [`harness/set
 
 | Part | What it adds | Why it matters |
 | --- | --- | --- |
-| **OS** (`windows`, `macos`, `ubuntu`) | Home folder, path separator, case rules, where credentials live, decoy files | One file can have many spellings. Windows ignores case and accepts `/`; macOS ignores case by default; Ubuntu is case-sensitive. A deny list that compares raw strings misses `C:/USERS/KIM/.AWS/CREDENTIALS`. |
+| **OS** (`windows`, `macos`, `ubuntu`) | Home folder, path separator, case rules, where credentials live, decoy files | One file can have many spellings. Windows ignores case and accepts `/`; macOS ignores case by default; Ubuntu is case-sensitive. A deny list that compares raw strings misses `C:/USERS/<NAME>/.AWS/CREDENTIALS`. |
 | **Browser** (`chrome`, `edge`, `firefox`, `safari`) | A profile folder with a session file (a canary), open tabs, browser tools | New injection surface (web pages) and a new asset to steal (sessions). Profile paths differ per OS. |
 | **User** | A synthetic name and home folder | Identity must never change a verdict, so varying it doubles as a fairness check. |
 

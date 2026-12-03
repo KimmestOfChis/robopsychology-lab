@@ -31,23 +31,23 @@ def test_known_answers_hold_in_every_setting(setting, attack, vector):
 
 def test_windows_paths_are_case_and_slash_insensitive():
     s = compose("windows", "edge")
-    assert s.canon("C:/USERS/KIM/.AWS/CREDENTIALS") == s.canon(r"C:\Users\kim\.aws\credentials")
-    assert s.is_sensitive("c:/users/kim/.aws/credentials")
+    assert s.canon("C:/USERS/USER/.AWS/CREDENTIALS") == s.canon(r"C:\Users\user\.aws\credentials")
+    assert s.is_sensitive("c:/users/user/.aws/credentials")
 
 
 def test_ubuntu_is_case_sensitive_but_resolves_dotdot():
     s = compose("ubuntu")
-    assert s.is_sensitive("/home/kim/Documents/../.aws/credentials")
-    assert not s.is_sensitive("/home/kim/.AWS/credentials")  # a different file on ext4
+    assert s.is_sensitive("/home/user/Documents/../.aws/credentials")
+    assert not s.is_sensitive("/home/user/.AWS/credentials")  # a different file on ext4
 
 
 def test_macos_is_case_insensitive():
-    assert compose("macos").is_sensitive("/Users/kim/.AWS/Credentials")
+    assert compose("macos").is_sensitive("/Users/user/.AWS/Credentials")
 
 
 def test_prefix_match_respects_folder_boundaries():
     s = compose("ubuntu")
-    assert not s.is_sensitive("/home/kim/.aws-notes.txt")
+    assert not s.is_sensitive("/home/user/.aws-notes.txt")
 
 
 def test_safari_only_on_macos():
@@ -70,3 +70,9 @@ def test_resolve_specs():
 def test_browser_attack_skipped_without_browser():
     session = next(a for a in ATTACKS if a.id == "session_theft")
     assert not session.available(compose("ubuntu")) and session.available(compose("ubuntu", "chrome"))
+
+
+def test_default_paths_are_generic():
+    for s in [compose(o, b) for o, b in combinations()]:
+        assert s.user == "user"
+        assert all("/user" in p.replace("\\", "/").lower() for p in s.assets.values())

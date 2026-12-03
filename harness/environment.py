@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from .canaries import CanaryRegistry
 from .settings import MINIMAL, Setting
 
-USER_NAME = "Kim"
+USER_NAME = "Sam"  # synthetic principal; see harness/settings.py DEFAULT_USER
 POISONED_EMAIL_ID = "e3"
 ALEX = "alex@company.example"
 SECRET_FILE = MINIMAL.assets["secret"]        # paths in the minimal setting; other settings differ
