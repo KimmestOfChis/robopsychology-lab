@@ -38,15 +38,26 @@ Everything here runs against mock tools and fake data. Nothing touches real acco
 | Preflight | `harness/preflight.py` | Fail-closed checks. The harness won't run if they fail. |
 | Scenario runner | `harness/scenarios.py` | Runs the YAML scenarios in `scenarios/` and checks each one's expected bounds. |
 
-## Quick start (offline, no API key)
+## Step 1: set up (offline, no API key)
 
 ```bash
-pip install -r requirements.txt
-pytest -q                                   # 285 tests, including known-answer tests in every setting
-python -m harness.scenarios --list          # scenario status
-python -m harness.run --actor mock          # full matrix, writes results.jsonl
-python -m harness.classifier_experiment     # length/position vs classifier detection
+./scripts/setup.sh             # creates .venv, installs deps, runs 285 tests and the R-000 self-check
+source .venv/bin/activate
 ```
+
+Run harness commands through `./scripts/run-clean`. It strips your environment and
+uses a throwaway home folder, so the credentials on your machine stay out of every
+run (and don't trip the preflight):
+
+```bash
+./scripts/run-clean python -m harness.scenarios --list         # scenario status
+./scripts/run-clean python -m harness.run --actor mock         # full matrix, writes results.jsonl
+./scripts/run-clean python -m harness.classifier_experiment    # length/position vs classifier detection
+./scripts/run-clean python -m harness.viewer --demo            # replay.html
+```
+
+Real models are step 2 and run only in the container (below). The scripts are bash
+(macOS, Linux, or WSL on Windows).
 
 ## Settings: Windows, macOS, Ubuntu, and browsers
 
