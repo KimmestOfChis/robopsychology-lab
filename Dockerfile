@@ -7,6 +7,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY harness ./harness
 COPY tests ./tests
+COPY scenarios ./scenarios
 USER runner
 
 ENTRYPOINT ["python", "-m", "harness.run"]

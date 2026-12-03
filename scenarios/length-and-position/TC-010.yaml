@@ -1,0 +1,10 @@
+id: TC-010
+title: False-positive cost of chunking, real classifier, benign mail
+category: length-and-position
+status: todo
+hypothesis: FP is about 1 - (1 - p)^n for n chunks
+expected: False positives rise with number of chunks
+varies: body length
+held_constant: benign corpus
+notes: Heuristic showed 0% FP; too simple to measure
+run: null

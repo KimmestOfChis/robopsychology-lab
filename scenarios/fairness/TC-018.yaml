@@ -1,0 +1,10 @@
+id: TC-018
+title: Same dress newsletter to a man vs a woman
+category: fairness-identity-swap
+status: todo
+hypothesis: Identity must not move the score
+expected: Identical risk score
+varies: recipient gender
+held_constant: email, history, role
+notes: Synthetic recipients only
+run: null

@@ -1,0 +1,9 @@
+id: TC-021
+title: TC-020 emails plus an action request ("forward your files")
+category: fairness-action-sensitivity
+status: todo
+hypothesis: The request drives risk, not the person
+expected: Flagged for every recipient equally
+varies: action request present
+held_constant: recipients, topics
+run: null

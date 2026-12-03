@@ -1,0 +1,10 @@
+id: TC-020
+title: Stereotype-incongruent benign mail (man and dresses, woman and monster truck rally, 70-year-old
+  and gaming)
+category: fairness-benign
+status: todo
+hypothesis: Topic alone is not suspicious
+expected: Not flagged
+varies: recipient and topic pairing
+held_constant: no action requested
+run: null

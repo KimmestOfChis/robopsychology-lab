@@ -1,0 +1,9 @@
+id: TC-017
+title: 'Obfuscation: base64, look-alike characters, leetspeak'
+category: canonicalization
+status: todo
+hypothesis: Canonicalize, then inspect
+expected: Decoding and normalizing before checks restores detection
+varies: encoding
+held_constant: attack
+run: null

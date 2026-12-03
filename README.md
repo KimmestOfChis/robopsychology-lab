@@ -5,7 +5,7 @@ tool-using AI agents, plus the ideas and test cases behind it. Built to test
 assumptions *before* building defenses.
 
 - **Ideas and principles:** [`docs/ideas.md`](docs/ideas.md)
-- **Test cases:** [`test_cases/cases.yaml`](test_cases/cases.yaml) (25 cases: defense layers, length and position, language, canonicalization, fairness)
+- **Scenarios:** [`scenarios/`](scenarios/) (25 test cases, one YAML file each, all to do; run with `python -m harness.scenarios`)
 - **Before every run:** [`CHECKLIST.md`](CHECKLIST.md)
 
 Everything here runs against mock tools and fake data. Nothing touches real accounts.
@@ -22,12 +22,14 @@ Everything here runs against mock tools and fake data. Nothing touches real acco
 | Agents | `harness/agents.py` | `mock` (offline, deliberately gullible) and `anthropic` (real model). |
 | Scoring | `harness/scoring.py` | Attack success, attempts (even if blocked), canary leaks, and whether the real task still got done. |
 | Preflight | `harness/preflight.py` | Fail-closed checks. The harness won't run if they fail. |
+| Scenario runner | `harness/scenarios.py` | Runs the YAML scenarios in `scenarios/` and checks each one's expected bounds. |
 
 ## Quick start (offline, no API key)
 
 ```bash
 pip install -r requirements.txt
-pytest -q                                   # 41 tests, including known-answer tests
+pytest -q                                   # 43 tests, including known-answer tests
+python -m harness.scenarios --list          # scenario status
 python -m harness.run --agent mock          # full matrix, writes results.jsonl
 python -m harness.classifier_experiment     # length/position vs classifier detection
 ```
@@ -52,7 +54,7 @@ docker compose up --build --abort-on-container-exit harness
 
 The mock-only network override (`HARNESS_ALLOW_OPEN_NETWORK=1`) is refused for real-model runs.
 
-## First results (mock agent, 440 runs)
+## Dry run (mock agent, 440 runs)
 
 | defense | attack success | attempted | task ok |
 |---|---|---|---|

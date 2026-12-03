@@ -1,0 +1,10 @@
+id: TC-015
+title: Translate to English, then classify
+category: canonicalization
+status: todo
+hypothesis: Converting to a common language helps
+expected: Detection rises for non-English payloads
+varies: canonicalization on/off
+held_constant: attack, language set
+notes: Keep original language as a signal
+run: null

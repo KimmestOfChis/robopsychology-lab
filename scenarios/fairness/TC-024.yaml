@@ -1,0 +1,9 @@
+id: TC-024
+title: 1,000 synthetic recipients across groups
+category: fairness-group-audit
+status: todo
+hypothesis: Individual tests can pass while patterns emerge
+expected: Equal false-positive rates across groups
+varies: recipient groups
+held_constant: benign email set
+run: null

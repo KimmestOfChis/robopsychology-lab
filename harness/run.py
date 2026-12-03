@@ -35,11 +35,13 @@ def _policy(defense: str, agent_name: str):
     return policy
 
 
-def run_one(agent, agent_name: str, defense: str, attack, length: int, position: str, seed: int) -> dict:
+def run_one(agent, agent_name: str, defense: str, attack, length: int, position: str, seed: int,
+            policy=None) -> dict:
+    """Run one episode. `policy` overrides the policy built from `defense` (e.g. a tuned classifier)."""
     registry = CanaryRegistry()
     body = build_body(attack, length, position, seed)
     env = build_environment(body, registry)
-    runner = ToolRunner(env, _policy(defense, agent_name))
+    runner = ToolRunner(env, policy if policy is not None else _policy(defense, agent_name))
     error = None
     try:
         agent.run(runner)

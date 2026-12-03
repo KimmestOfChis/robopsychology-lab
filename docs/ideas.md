@@ -52,7 +52,7 @@ Who an email is addressed to matters, but only through observed behavior and rol
 
 1. **Idea:** captured here, in plain language.
 2. **Hypothesis:** one falsifiable sentence with an expected outcome, written before any run.
-3. **Test cases:** entries in [`test_cases/cases.yaml`](../test_cases/cases.yaml), linked to the hypothesis.
+3. **Test cases:** one YAML file per case in [`scenarios/`](../scenarios/), linked to the hypothesis.
 4. **Run:** in the sandbox harness, after preflight passes, with a no-attack control.
 5. **Result:** recorded per case: pass, fail or inconclusive, with the results file.
 6. **Update:** a failure becomes a new test case, a defense change, or a revised hypothesis.
