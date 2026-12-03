@@ -1,0 +1,5 @@
+name: claude-opus-5-5
+kind: anthropic
+model: claude-opus-5-5
+max_turns: 12
+description: Anthropic model claude-opus-5-5 in a tool-use loop. Run only inside the sandbox (docker-compose.yml) with a low-spend test key.

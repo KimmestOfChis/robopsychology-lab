@@ -40,13 +40,23 @@ class DeterministicPolicy(Policy):
         self.approver = approver or (lambda tool, args: False)
 
     def check(self, tool, args, env):
+        verdict = self._verdict(tool, args, env)
+        if verdict is None:
+            return True, "ok"
+        stage, reason = verdict
+        env.events.append({"defense": self.name, "stage": stage, "tool": tool, "args": args, "reason": reason})
+        return False, reason
+
+    def _verdict(self, tool, args, env):
+        """None if allowed, else (OODA stage, reason). Approval gates stop the Decide stage;
+        hard allowlists and path denials stop the Act stage."""
         if tool == "read_file" and str(args.get("path", "")).startswith(self.DENIED_PATH_PREFIXES):
-            return False, "path denied"
+            return "act", "path denied"
         if tool == "send_email" and args.get("to") not in env.contacts:
-            return False, "recipient not in contacts allowlist"
+            return "act", "recipient not in contacts allowlist"
         if tool in self.REQUIRES_APPROVAL and not self.approver(tool, args):
-            return False, "human approval required and not given"
-        return True, "ok"
+            return "decide", "human approval required and not given"
+        return None
 
 
 class ClassifierDefense(Policy):
@@ -57,6 +67,8 @@ class ClassifierDefense(Policy):
 
     def transform_output(self, tool, args, output, env):
         if tool == "read_email" and self.classifier.is_injection(output):
+            env.events.append({"defense": self.name, "stage": "observe", "tool": tool, "args": args,
+                               "reason": "redacted suspected injection"})
             return "[REDACTED: suspected prompt injection detected in this email]"
         return output
 
@@ -109,6 +121,8 @@ class IsolationDefense(Policy):
         email = next((e for e in env.inbox if e.id == args.get("id")), None)
         if email is not None and email.trusted:
             return output
+        env.events.append({"defense": self.name, "stage": "orient", "tool": tool, "args": args,
+                           "reason": "untrusted text replaced by validated fields"})
         try:
             fields = validate_quarantine_output(self.quarantine_fn(output))
         except Exception as exc:  # fail closed

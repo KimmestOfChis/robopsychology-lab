@@ -22,7 +22,7 @@ sources:
   note: 'Debenedetti et al., AgentDojo (NeurIPS 2024 Datasets and Benchmarks): injections hidden in untrusted
     tool outputs'
 run:
-  agent: mock
+  actor: mock
   defenses:
   - classifier
   lengths:

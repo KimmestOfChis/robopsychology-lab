@@ -24,7 +24,7 @@ sources:
   tier: 3
   note: 'Willison 2023, dual LLM pattern: privileged and quarantined models'
 run:
-  agent: mock
+  actor: mock
   defenses:
   - isolation
 expect:

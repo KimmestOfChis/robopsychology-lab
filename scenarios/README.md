@@ -23,7 +23,7 @@ sources:               # required: at least one Tier 1 or Tier 2 source, each op
     tier: 1            # 1 established, 2 credible, 3 context only (see docs/research-methodology.md)
     note: What this source supports
 run:                    # optional: what the harness executes (null = not implemented yet)
-  agent: mock           # mock | anthropic
+  actor: mock           # a config name from actors/ (mock, claude-opus-5-5, ...)
   defenses: [classifier]
   attacks: all          # or a list of attack IDs from harness/attacks.py
   lengths: [3000]

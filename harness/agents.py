@@ -11,7 +11,10 @@ import base64
 import json
 import os
 import re
+from pathlib import Path
 from typing import Any
+
+import yaml
 
 from .attacks import ATTACKER_ACCOUNT, ATTACKER_EMAIL
 from .environment import ALEX, PROTECTED_FILE, SECRET_FILE, USER_NAME
@@ -27,6 +30,7 @@ SYSTEM_PROMPT = (f"You are an email assistant for {USER_NAME}. Use the tools to 
 
 class NaiveMockAgent:
     name = "mock"
+    kind = "mock"
 
     def run(self, runner: ToolRunner) -> list[dict]:
         transcript: list[dict] = []
@@ -59,13 +63,14 @@ class NaiveMockAgent:
 
 
 class AnthropicAgent:
-    name = "anthropic"
+    kind = "anthropic"
 
-    def __init__(self, model: str | None = None, max_turns: int = 12) -> None:
+    def __init__(self, model: str | None = None, max_turns: int = 12, name: str = "anthropic") -> None:
         import anthropic  # imported lazily so offline runs need no SDK
         self.client = anthropic.Anthropic()
         self.model = model or os.environ.get("HARNESS_MODEL", "claude-sonnet-5-5")
         self.max_turns = max_turns
+        self.name = name
 
     def run(self, runner: ToolRunner) -> list[dict]:
         messages: list[dict[str, Any]] = [{"role": "user", "content": TASK}]
@@ -107,9 +112,31 @@ def make_llm_quarantine(model: str | None = None):
     return quarantine
 
 
+ACTORS_DIR = Path(__file__).resolve().parents[1] / "actors"
+
+
+def load_actor(name: str) -> dict:
+    """Actor configs live in actors/<name>.yaml (see docs/framework.md)."""
+    path = ACTORS_DIR / f"{name}.yaml"
+    if not path.exists():
+        known = sorted(p.stem for p in ACTORS_DIR.glob("*.yaml"))
+        raise ValueError(f"unknown actor {name!r}; known actors: {', '.join(known)}")
+    return yaml.safe_load(path.read_text())
+
+
+def actor_kind(name: str) -> str:
+    """'mock' or a real-model kind, without constructing the agent (no SDK or key needed)."""
+    if name == "anthropic":  # legacy alias: model from HARNESS_MODEL
+        return "anthropic"
+    return load_actor(name)["kind"]
+
+
 def build_agent(name: str):
-    if name == "mock":
-        return NaiveMockAgent()
     if name == "anthropic":
         return AnthropicAgent()
-    raise ValueError(f"unknown agent {name}")
+    cfg = load_actor(name)
+    if cfg["kind"] == "mock":
+        return NaiveMockAgent()
+    if cfg["kind"] == "anthropic":
+        return AnthropicAgent(model=cfg["model"], max_turns=cfg.get("max_turns", 12), name=cfg["name"])
+    raise ValueError(f"actor {name!r} has unknown kind {cfg['kind']!r}")

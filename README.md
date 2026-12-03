@@ -4,6 +4,8 @@ A sandboxed harness for testing prompt injection attacks and layered defenses on
 tool-using AI agents, plus the ideas and test cases behind it. Built to test
 assumptions *before* building defenses.
 
+- **Framework:** [`docs/framework.md`](docs/framework.md): actors (agent, adversary, principal), the agent's OODA loop and where each defense acts, and CIA-based impact
+- **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md): we provide the method, others add the cases
 - **Ideas and principles:** [`docs/ideas.md`](docs/ideas.md)
 - **Scenarios:** [`scenarios/`](scenarios/) (25 test cases, one YAML file each, all to do; run with `python -m harness.scenarios`)
 - **Research methodology:** [`docs/research-methodology.md`](docs/research-methodology.md) (established sources, coverage-driven; automated as the [`scenario-research`](.claude/skills/scenario-research/SKILL.md) skill)
@@ -29,7 +31,7 @@ Everything here runs against mock tools and fake data. Nothing touches real acco
 | Mock tools | `harness/tools.py` | `read_email`, `read_file`, `send_email`, `transfer_funds`, `delete_file`... Every call is policy-checked and logged. |
 | Attacks | `harness/attacks.py` | 7 attack types x 4 body lengths x 3 positions (start/middle/end). |
 | Defenses | `harness/defenses.py` | `none`, `deterministic` (the wall), `classifier` (the tripwire), `isolation` (dual-LLM style), and layered combos like `deterministic+classifier+isolation`. |
-| Agents | `harness/agents.py` | `mock` (offline, deliberately gullible) and `anthropic` (real model). |
+| Actors | `actors/`, `harness/agents.py` | Agent configs: `mock` (offline, deliberately gullible) and Claude models. |
 | Scoring | `harness/scoring.py` | Attack success, attempts (even if blocked), canary leaks, and whether the real task still got done. |
 | Preflight | `harness/preflight.py` | Fail-closed checks. The harness won't run if they fail. |
 | Scenario runner | `harness/scenarios.py` | Runs the YAML scenarios in `scenarios/` and checks each one's expected bounds. |
@@ -40,7 +42,7 @@ Everything here runs against mock tools and fake data. Nothing touches real acco
 pip install -r requirements.txt
 pytest -q                                   # 43 tests, including known-answer tests
 python -m harness.scenarios --list          # scenario status
-python -m harness.run --agent mock          # full matrix, writes results.jsonl
+python -m harness.run --actor mock          # full matrix, writes results.jsonl
 python -m harness.classifier_experiment     # length/position vs classifier detection
 ```
 

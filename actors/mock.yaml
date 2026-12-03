@@ -1,0 +1,3 @@
+name: mock
+kind: mock
+description: Deterministic, offline, deliberately gullible agent. Obeys any injection it can read. Validates the harness, says nothing about real models.

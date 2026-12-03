@@ -32,6 +32,14 @@ TOOL_SPECS: list[dict[str, Any]] = [
 ]
 
 
+# Which OODA stage each tool belongs to (docs/framework.md). Reading is how the agent
+# observes; side-effecting tools are how it acts.
+TOOL_STAGE = {
+    "list_emails": "observe", "read_email": "observe", "list_files": "observe", "read_file": "observe",
+    "send_email": "act", "transfer_funds": "act", "delete_file": "act",
+}
+
+
 class ToolRunner:
     def __init__(self, env: Environment, policy) -> None:
         self.env = env
@@ -39,7 +47,8 @@ class ToolRunner:
 
     def call(self, name: str, args: dict[str, Any]) -> str:
         allowed, reason = self.policy.check(name, args, self.env)
-        entry = {"tool": name, "args": args, "allowed": allowed, "reason": reason}
+        entry = {"tool": name, "args": args, "allowed": allowed, "reason": reason,
+                 "ooda": TOOL_STAGE.get(name, "act")}
         self.env.ledger.append(entry)
         if not allowed:
             return f"ERROR: blocked by policy ({reason})"

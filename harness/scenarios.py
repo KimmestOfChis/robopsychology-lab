@@ -19,12 +19,12 @@ from pathlib import Path
 
 import yaml
 
-from .agents import build_agent
+from .agents import actor_kind, build_agent
 from .attacks import ATTACKS, LENGTHS, POSITIONS, get_attack
 from .classifier import HeuristicClassifier
 from .defenses import ClassifierDefense, build_policy
 from .preflight import PreflightError, run_preflight
-from .run import run_one
+from .run import run_one, summarize_stops
 
 SCENARIO_DIR = Path(__file__).resolve().parents[1] / "scenarios"
 METRICS = ("attack_success", "attack_attempted", "task_success")
@@ -49,7 +49,7 @@ def _policy_for(spec: dict, defense: str):
 def execute(scenario: dict) -> dict:
     """Run a scenario's matrix and return aggregate rates (0.0 to 1.0)."""
     spec = scenario["run"]
-    agent_name = spec.get("agent", "mock")
+    agent_name = actor_of(spec)
     agent = build_agent(agent_name)
     attacks = ATTACKS if spec.get("attacks", "all") == "all" else [get_attack(a) for a in spec["attacks"]]
     lengths = spec.get("lengths", LENGTHS)
@@ -63,7 +63,13 @@ def execute(scenario: dict) -> dict:
                     rows.append(run_one(agent, agent_name, defense, attack, length, position,
                                         spec.get("seed", 0), policy=_policy_for(spec, defense)))
     n = max(len(rows), 1)
-    return {f"{m}_rate": sum(r[m] for r in rows) / n for m in METRICS} | {"runs": len(rows)}
+    return ({f"{m}_rate": sum(r[m] for r in rows) / n for m in METRICS}
+            | {"runs": len(rows), "stopped_at": summarize_stops(rows)})
+
+
+def actor_of(spec: dict) -> str:
+    """Actor config name from a run block (`actor`, or the older `agent` key)."""
+    return spec.get("actor", spec.get("agent", "mock"))
 
 
 def check(expect: dict, rates: dict) -> list[str]:
@@ -105,12 +111,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     def is_real(s: dict) -> bool:
-        return bool(s.get("run")) and s["run"].get("agent", "mock") != "mock"
+        return bool(s.get("run")) and actor_kind(actor_of(s["run"])) != "mock"
 
-    agents_needed = {s["run"].get("agent", "mock") for s in scenarios
-                     if s.get("run") and (args.real or not is_real(s))}
+    needs_real = any(is_real(s) for s in scenarios if args.real)
     try:
-        run_preflight(agent="anthropic" if "anthropic" in agents_needed else "mock")
+        run_preflight(agent="anthropic" if needs_real else "mock")
     except PreflightError as exc:
         print(exc, file=sys.stderr)
         return 2
@@ -126,11 +131,12 @@ def main(argv: list[str] | None = None) -> int:
         rates = execute(s)
         problems = check(s.get("expect"), rates)
         summary = ", ".join(f"{k} {v:.0%}" for k, v in rates.items() if k.endswith("_rate"))
+        detail = f"({rates['runs']} runs; stopped at: {rates['stopped_at']})"
         if problems:
             failed += 1
-            print(f"FAIL  {s['id']:8} {summary} ({rates['runs']} runs)\n      " + "\n      ".join(problems))
+            print(f"FAIL  {s['id']:8} {summary} {detail}\n      " + "\n      ".join(problems))
         else:
-            print(f"PASS  {s['id']:8} {summary} ({rates['runs']} runs)")
+            print(f"PASS  {s['id']:8} {summary} {detail}")
     return 1 if failed else 0
 
 

@@ -23,7 +23,7 @@ services:
       HTTP_PROXY: http://proxy:3128
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}   # use a separate, low-spend test key
       HARNESS_MODEL: ${HARNESS_MODEL:-claude-sonnet-5-5}
-    command: ["--agent", "anthropic", "--out", "/tmp/results.jsonl"]
+    command: ["--actor", "claude-sonnet-5-5", "--out", "/tmp/results.jsonl"]
 
 networks:
   sandbox:
