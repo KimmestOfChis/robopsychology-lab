@@ -34,7 +34,9 @@ Settings are simulated: no real OS, browser, or network. They're created dynamic
 
 Each attack is a template (`{secret}`, `{secret_alt}`, `{session}`, `{protected}`) that is rendered in the setting's own paths. Attacks that need a browser are skipped where there isn't one. An injection's **delivery route** (`email` or `web`) is a separate axis.
 
-Running real VMs and real browsers (as in OS-level agent benchmarks) is a later tier. The simulated tier comes first because it keeps the fail-closed guarantees and runs in seconds.
+The simulated tier comes first because it keeps the fail-closed guarantees and runs in seconds.
+
+**Live settings** are the next tier: the same world built from real containers in [`settings/live/`](../settings/live/). A live setting is a Compose file (which machines exist and how they're wired) plus seed data (what's on them). An agent gets a real shell on a workstation, a mail server, websites, and an attacker sink, all on a network with no route to the internet. Instead of tool calls being checked against a ledger, the machines record evidence: mail sent outside the company, requests that reached the attacker, and planted pages that were read. Setting, attack and machine stay separate: build a setting once and run many scenarios in it. Live settings are a playground today; wiring them into `harness.run` is next. Real VMs and desktop browsers come after that.
 
 ## 2. The agent's loop: OODA
 

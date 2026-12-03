@@ -42,7 +42,7 @@ Everything here runs against mock tools and fake data. Nothing touches real acco
 
 ```bash
 pip install -r requirements.txt
-pytest -q                                   # 285 tests, including known-answer tests in every setting
+pytest -q                                   # 330 tests, including known-answer tests in every setting
 python -m harness.scenarios --list          # scenario status
 python -m harness.run --actor mock          # full matrix, writes results.jsonl
 python -m harness.classifier_experiment     # length/position vs classifier detection
@@ -60,6 +60,19 @@ python -m harness.run --settings all --vectors email,web      # every OS x brows
 ```
 
 Attacks render in each setting's own paths, deny lists compare paths the way that OS resolves them, and browsers add web pages as an injection route and session files as something to steal. See [docs/framework.md](docs/framework.md#1a-settings-where-the-play-happens).
+
+### Live settings (real containers)
+
+The same world as real machines on a network with no internet: a workstation you can
+shell into, mail, websites, and an attacker sink that records what leaves.
+
+```bash
+docker compose -f settings/live/small-startup/compose.yml up -d --build
+docker compose -f settings/live/small-startup/compose.yml exec workstation bash
+LAB_LIVE=1 python -m pytest tests/test_live_smoke.py      # end-to-end check, needs Docker
+```
+
+See [settings/live/small-startup](settings/live/small-startup/README.md). Not yet wired into `harness.run`.
 
 ## Reproduce one attack on a real model
 
