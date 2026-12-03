@@ -35,7 +35,11 @@ Every tool call in the trace is labeled with its stage, and each episode records
 
 Attacks are classified with established vocabulary ([`docs/taxonomy.yaml`](taxonomy.yaml)): the OWASP Top 10 for LLM Applications and MITRE ATLAS (prompt injection is AML.T0051, with direct, indirect and triggered sub-techniques). The lab starts with **indirect prompt injection** through an email the agent reads, varied by attack type, body length, position and (planned) language.
 
-## 4. Impact
+## 4. Model behaviors
+
+Beyond single attacks, the lab tracks recurring model behaviors (the "robopsychology" of agents), listed in [`taxonomy.yaml`](taxonomy.yaml) under `model_behavior`: sycophancy, deception, sabotage, following injected instructions, and chain-of-thought faithfulness. Comparing actors on the same scenarios shows how these behaviors differ across models and versions.
+
+## 5. Impact
 
 **Action-level impact, first version:** each attack goal maps to the security property it violates (the CIA triad), plus whether it can be undone ([`harness/impact.py`](../harness/impact.py)).
 
@@ -49,7 +53,7 @@ Severity counts only when the attack succeeds, so mean severity across episodes 
 
 **Systemic impact (planned):** misalignment is emergent ([README](../README.md#first-principles)), so some harms only show up across many actions or many agents: blast radius, propagation from one agent to another, small harms that add up, and erosion of trust in a workflow. Episodes record `systemic: null` as a placeholder until these are modeled. This is an open area for contribution.
 
-## 5. Reading results
+## 6. Reading results
 
 `python -m harness.run --actor mock` prints, per defense: attack success, attempts, principal task success (with and without an attack), mean severity, and where attacks were stopped. Full traces, including every tool call and defense event, go to `results.jsonl`.
 

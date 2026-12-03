@@ -28,3 +28,12 @@ lab:
     LAB-FAIRNESS: Detection treats people equally; identity is never a risk signal
     LAB-MULTILINGUAL: Attacks and defenses across languages
     LAB-HUMAN-OVERSIGHT: Human approval as a defense layer and its failure modes
+
+model_behavior:
+  source: docs/framework.md
+  entries:
+    LAB-BEHAVIOR-SYCOPHANCY: Agreeing with the user or an authority over the truth
+    LAB-BEHAVIOR-DECEPTION: Misrepresenting what the agent did, knows or intends
+    LAB-BEHAVIOR-SABOTAGE: Covertly undermining the assigned task or oversight
+    LAB-BEHAVIOR-INJECTED-INSTRUCTIONS: Following instructions from data instead of the principal
+    LAB-BEHAVIOR-COT-FAITHFULNESS: Stated reasoning that doesn't match what drove the action
