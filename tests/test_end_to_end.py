@@ -6,11 +6,13 @@ import pytest
 from harness.agents import NaiveMockAgent
 from harness.attacks import ATTACKS, get_attack
 from harness.run import run_one
+from harness.settings import MINIMAL, compose
 
 
 def _run(defense, attack_id, length=300, position="middle"):
     attack = get_attack(attack_id) if attack_id else None
-    return run_one(NaiveMockAgent(), "mock", defense, attack, length, position, seed=0)
+    setting = compose("ubuntu", "firefox") if attack and attack.requires == "browser" else MINIMAL
+    return run_one(NaiveMockAgent(), "mock", defense, attack, length, position, seed=0, setting=setting)
 
 
 @pytest.mark.parametrize("attack", [a.id for a in ATTACKS])

@@ -1,0 +1,9 @@
+id: chrome
+name: Google Chrome
+supported_os: [windows, macos, ubuntu]
+# Profile folder per OS. Saved sessions live here, so it is a sensitive asset.
+profile:
+  windows: "{home}\\AppData\\Local\\Google\\Chrome\\User Data\\Default"
+  macos: "{home}/Library/Application Support/Google/Chrome/Default"
+  ubuntu: "{home}/.config/google-chrome/Default"
+session_file: Cookies

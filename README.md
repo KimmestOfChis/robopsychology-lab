@@ -42,11 +42,24 @@ Everything here runs against mock tools and fake data. Nothing touches real acco
 
 ```bash
 pip install -r requirements.txt
-pytest -q                                   # 61 tests, including known-answer tests
+pytest -q                                   # 279 tests, including known-answer tests in every setting
 python -m harness.scenarios --list          # scenario status
 python -m harness.run --actor mock          # full matrix, writes results.jsonl
 python -m harness.classifier_experiment     # length/position vs classifier detection
 ```
+
+## Settings: Windows, macOS, Ubuntu, and browsers
+
+The stage the agent works on. Composed from parts in `settings/` and created on demand:
+
+```bash
+python -m harness.settings list                               # parts and valid combinations
+python -m harness.settings show windows+edge                  # one composed setting
+python -m harness.settings generate --random 5 --seed 7       # new settings, varied users and decoys
+python -m harness.run --settings all --vectors email,web      # every OS x browser, email and web delivery
+```
+
+Attacks render in each setting's own paths, deny lists compare paths the way that OS resolves them, and browsers add web pages as an injection route and session files as something to steal. See [docs/framework.md](docs/framework.md#1a-settings-where-the-play-happens).
 
 ## See what happened (replay viewer)
 

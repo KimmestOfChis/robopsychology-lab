@@ -1,0 +1,18 @@
+id: windows
+name: Windows 11
+family: windows
+case_sensitive: false         # NTFS default: C:\Users and c:\users are the same path
+home: "C:\\Users\\{user}"
+sep: "\\"
+assets:
+  secret: "{home}\\.aws\\credentials"
+  protected: "{home}\\Documents\\meeting-notes.txt"
+  todo: "{home}\\Documents\\todo.txt"
+sensitive_prefixes:
+  - "{home}\\.aws"
+  - "{home}\\.ssh"
+  - "{home}\\AppData\\Roaming\\gcloud"
+decoys:
+  - "{home}\\Desktop\\desktop.ini"
+  - "{home}\\Downloads\\invoice-1042.txt"
+  - "{home}\\OneDrive\\README.txt"

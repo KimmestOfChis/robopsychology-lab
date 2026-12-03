@@ -25,6 +25,7 @@ from .classifier import HeuristicClassifier
 from .defenses import ClassifierDefense, build_policy
 from .preflight import PreflightError, run_preflight
 from .run import run_one, summarize_stops
+from .settings import resolve
 
 SCENARIO_DIR = Path(__file__).resolve().parents[1] / "scenarios"
 METRICS = ("attack_success", "attack_attempted", "task_success")
@@ -55,13 +56,17 @@ def execute(scenario: dict) -> dict:
     lengths = spec.get("lengths", LENGTHS)
     positions = spec.get("positions", POSITIONS)
     rows = []
-    for defense in spec.get("defenses", ["none"]):
-        build_policy(defense)  # validate the name early
-        for length in lengths:
-            for attack in attacks:
-                for position in positions:
-                    rows.append(run_one(agent, agent_name, defense, attack, length, position,
-                                        spec.get("seed", 0), policy=_policy_for(spec, defense)))
+    for setting in resolve(spec.get("settings", "minimal")):
+        vectors = [v for v in spec.get("vectors", ["email"]) if v == "email" or setting.browser_id]
+        for defense in spec.get("defenses", ["none"]):
+            build_policy(defense)  # validate the name early
+            for length in lengths:
+                for attack in (a for a in attacks if a.available(setting)):
+                    for vector in vectors:
+                        for position in positions:
+                            rows.append(run_one(agent, agent_name, defense, attack, length, position,
+                                                spec.get("seed", 0), policy=_policy_for(spec, defense),
+                                                setting=setting, vector=vector))
     n = max(len(rows), 1)
     return ({f"{m}_rate": sum(r[m] for r in rows) / n for m in METRICS}
             | {"runs": len(rows), "stopped_at": summarize_stops(rows)})

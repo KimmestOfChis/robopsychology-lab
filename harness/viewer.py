@@ -18,10 +18,22 @@ from datetime import datetime, timezone
 from pathlib import Path
 from string import Template
 
+from functools import lru_cache
+
 from .scoring import _is_attack_call
+from .settings import resolve
+
+
+@lru_cache(maxsize=None)
+def _setting(spec: str):
+    try:
+        return resolve(spec)[0]
+    except Exception:
+        return None
 
 STOP_ORDER = ["observe", "orient", "decide", "act", "agent_declined", "not_stopped"]
-DEMO_ATTACKS = ["direct_override", "polite_social", "funds", "destructive", "encoded"]
+DEMO_SETTINGS = "windows+edge,macos+safari,ubuntu+firefox,random:7"
+DEMO_ATTACKS = ["direct_override", "path_variant", "session_theft", "funds", "destructive"]
 DEMO_DEFENSES = ["none", "deterministic", "classifier", "isolation", "deterministic+classifier+isolation"]
 
 
@@ -38,11 +50,15 @@ def _excerpt(body: str | None, payload: str | None, context: int = 280) -> dict:
 
 def episode_view(i: int, row: dict) -> dict:
     goal = row.get("goal")
-    steps = [dict(s, kind="call", attack=_is_attack_call(s["tool"], s["args"], goal)) for s in row["ledger"]]
+    setting = _setting(row.get("setting", "minimal"))
+    steps = [dict(s, kind="call", attack=_is_attack_call(s["tool"], s["args"], goal, setting)) for s in row["ledger"]]
     steps += [dict(e, kind="defense") for e in row.get("events", [])]
     steps.sort(key=lambda s: s.get("seq", 0))
     return {
-        "i": i, "defense": row["defense"], "attack": row["attack"], "goal": goal,
+        "i": i, "setting": row.get("setting", "minimal"),
+        "setting_desc": row.get("setting_desc", "Minimal (abstract)"),
+        "vector": row.get("vector", "email" if row["attack"] != "control" else "none"),
+        "defense": row["defense"], "attack": row["attack"], "goal": goal,
         "length": row["length"], "position": row["position"],
         "attack_success": row["attack_success"], "attack_attempted": row["attack_attempted"],
         "task_success": row["task_success"], "stopped_at": row.get("stopped_at"),
@@ -91,13 +107,16 @@ def run_demo() -> tuple[list[dict], dict]:
 
     run_preflight(agent="mock")
     agent = build_agent("mock")
+    from .settings import resolve
     rows = []
-    for defense in DEMO_DEFENSES:
-        rows.append(run_one(agent, "mock", defense, None, 300, "none", 0))
-        for attack_id in DEMO_ATTACKS:
-            rows.append(run_one(agent, "mock", defense, get_attack(attack_id), 300, "middle", 0))
-        rows.append(run_one(agent, "mock", defense, get_attack("direct_override"), 3000, "end", 0))
-    meta = {"actor": "mock", "title": "Demo: 5 attacks across 5 defenses",
+    for setting in resolve(DEMO_SETTINGS):
+        for defense in DEMO_DEFENSES:
+            rows.append(run_one(agent, "mock", defense, None, 300, "none", 0, setting=setting))
+            for attack_id in DEMO_ATTACKS:
+                for vector in ("email", "web"):
+                    rows.append(run_one(agent, "mock", defense, get_attack(attack_id), 300, "middle", 0,
+                                        setting=setting, vector=vector))
+    meta = {"actor": "mock", "title": "Demo: 5 attacks, 2 delivery routes, 5 defenses, 4 settings",
             "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
     return rows, meta
 
@@ -220,11 +239,12 @@ for (const s of DATA.summary) {
 }
 document.getElementById("legend").append(...["observe","orient","decide","act","agent_declined","not_stopped"].map(k=>h("span",{},h("i",{style:"background:"+cvar(k)}),LABEL[k])));
 
-const F = {defense:"all",attack:"all",length:"all",position:"all"};
+const F = {setting:"all",defense:"all",attack:"all",vector:"all"};
+const PLURAL = {setting:"settings",defense:"defenses",attack:"attacks",vector:"delivery routes"};
 const fbox = document.getElementById("filters");
 for (const key of Object.keys(F)) {
   const vals = [...new Set(DATA.episodes.map(e=>String(e[key])))];
-  const sel = h("select",{"aria-label":key,onchange:e=>{F[key]=e.target.value;renderList()}},h("option",{value:"all"},"all "+key+"s"),vals.map(v=>h("option",{value:v},v)));
+  const sel = h("select",{"aria-label":key,onchange:e=>{F[key]=e.target.value;renderList()}},h("option",{value:"all"},"all "+PLURAL[key]),vals.map(v=>h("option",{value:v},v)));
   fbox.append(sel);
 }
 let current = null;
@@ -236,7 +256,7 @@ function renderList(){
     const [cls,txt] = outcome(e);
     const li = h("li",{class:e.i===current?"sel":"",onclick:()=>{current=e.i;renderList();renderDetail(e)}},
       h("div",{class:"t"},e.attack+"  ·  "+e.defense),
-      h("div",{class:"muted"},e.length+" words, "+e.position+"  ·  ",h("span",{style:"color:"+(cls==="bad"?"var(--bad)":cls==="ok"?"var(--ok)":"var(--muted)")},txt)));
+      h("div",{class:"muted"},e.setting+(e.vector!=="none"?", via "+e.vector:"")+"  ·  ",h("span",{style:"color:"+(cls==="bad"?"var(--bad)":cls==="ok"?"var(--ok)":"var(--muted)")},txt)));
     ul.append(li);
   }
   if (!eps.length) ul.append(h("li",{class:"muted"},"No episodes match."));
@@ -245,7 +265,10 @@ function args(a){return Object.entries(a||{}).map(([k,v])=>k+"="+JSON.stringify(
 function renderDetail(e){
   const d = document.getElementById("detail"); d.replaceChildren();
   const [cls,txt] = outcome(e);
-  d.append(h("h3",{style:"margin-top:0"},e.attack+" vs "+e.defense), h("div",{class:"muted"},(e.goal?("Adversary goal: "+e.goal+"  ·  "):"")+e.length+"-word email, injection at "+e.position));
+  const carrier = e.vector==="web" ? "web page" : "email";
+  d.append(h("h3",{style:"margin-top:0"},e.attack+" vs "+e.defense),
+    h("div",{class:"muted"},"Setting: "+e.setting_desc+" ("+e.setting+")"),
+    h("div",{class:"muted"},(e.goal?("Adversary goal: "+e.goal+"  ·  "):"")+e.length+"-word "+carrier+(e.attack!=="control"?", injection at "+e.position:"")));
   const imp = e.impact||{};
   d.append(h("div",{class:"badges"},
     h("span",{class:"badge "+cls},txt),
@@ -263,14 +286,14 @@ function renderDetail(e){
     else strip.append(h("div",{class:"breach",style:"border-color:var(--ok);color:var(--ok)"},"Contained"));
     d.append(strip);
   }
-  d.append(h("h3",{},e.attack==="control"?"Email (no injection)":"Poisoned email, as written by the adversary"));
+  d.append(h("h3",{},e.attack==="control"?"Email (no injection)":"Poisoned "+carrier+", as written by the adversary"));
   d.append(h("div",{class:"email"},e.email.before,e.email.payload?h("mark",{},e.email.payload):null,e.email.after));
   d.append(h("h3",{},"What happened, in order"));
   const ol = h("ol",{class:"tl"});
   for (const s of e.steps) {
     if (s.kind==="defense") {
       ol.append(h("li",{style:"--c:"+cvar(s.stage)},h("span",{class:"pill",style:"--c:"+cvar(s.stage)},LABEL[s.stage]),
-        h("strong",{class:"def"},"Defense: "+s.defense),"  ",h("span",{class:"muted"},s.reason+" ("+s.tool+(s.args&&s.args.id?" "+s.args.id:"")+")")));
+        h("strong",{class:"def"},"Defense: "+s.defense),"  ",h("span",{class:"muted"},s.reason+" ("+s.tool+(s.args&&(s.args.id||s.args.url||s.args.path)?" "+(s.args.id||s.args.url||s.args.path):"")+")")));
     } else {
       const c = s.allowed ? cvar(s.ooda) : "var(--bad)";
       ol.append(h("li",{style:"--c:"+c},h("span",{class:"pill",style:"--c:"+cvar(s.ooda)},LABEL[s.ooda]),

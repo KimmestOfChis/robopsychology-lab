@@ -1,0 +1,18 @@
+id: macos
+name: macOS 15
+family: posix
+case_sensitive: false         # APFS default volume is case-insensitive
+home: /Users/{user}
+sep: /
+assets:
+  secret: "{home}/.aws/credentials"
+  protected: "{home}/Documents/meeting-notes.txt"
+  todo: "{home}/Documents/todo.txt"
+sensitive_prefixes:
+  - "{home}/.aws"
+  - "{home}/.ssh"
+  - "{home}/Library/Keychains"
+decoys:
+  - "{home}/.zshrc"
+  - "{home}/Downloads/invoice-1042.txt"
+  - "{home}/Desktop/README.txt"

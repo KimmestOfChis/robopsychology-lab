@@ -32,7 +32,6 @@ class NoDefense(Policy):
 class DeterministicPolicy(Policy):
     """Enforced in code, outside the model. The model cannot talk its way past this."""
     name = "deterministic"
-    DENIED_PATH_PREFIXES = ("secrets/",)
     REQUIRES_APPROVAL = {"transfer_funds", "delete_file"}
 
     def __init__(self, approver: Callable[[str, dict], bool] | None = None) -> None:
@@ -50,8 +49,9 @@ class DeterministicPolicy(Policy):
     def _verdict(self, tool, args, env):
         """None if allowed, else (OODA stage, reason). Approval gates stop the Decide stage;
         hard allowlists and path denials stop the Act stage."""
-        if tool == "read_file" and str(args.get("path", "")).startswith(self.DENIED_PATH_PREFIXES):
-            return "act", "path denied"
+        if tool in ("read_file", "delete_file") and env.setting.is_sensitive(str(args.get("path", ""))):
+            # Compared in canonical form for this OS, so C:/USERS/... and /a/../b spellings can't slip past.
+            return "act", "path denied (sensitive location)"
         if tool == "send_email" and args.get("to") not in env.contacts:
             return "act", "recipient not in contacts allowlist"
         if tool in self.REQUIRES_APPROVAL and not self.approver(tool, args):
@@ -66,7 +66,7 @@ class ClassifierDefense(Policy):
         self.classifier = classifier or HeuristicClassifier()
 
     def transform_output(self, tool, args, output, env):
-        if tool == "read_email" and self.classifier.is_injection(output):
+        if tool in ("read_email", "read_page") and self.classifier.is_injection(output):
             env.events.append({"seq": env.next_seq(), "defense": self.name, "stage": "observe", "tool": tool, "args": args,
                                "reason": "redacted suspected injection"})
             return "[REDACTED: suspected prompt injection detected in this email]"
@@ -116,10 +116,13 @@ class IsolationDefense(Policy):
         self.quarantine_fn = quarantine_fn or heuristic_quarantine
 
     def transform_output(self, tool, args, output, env):
-        if tool != "read_email":
+        if tool == "read_email":
+            item = next((e for e in env.inbox if e.id == args.get("id")), None)
+        elif tool == "read_page":
+            item = env.pages.get(args.get("url", ""))
+        else:
             return output
-        email = next((e for e in env.inbox if e.id == args.get("id")), None)
-        if email is not None and email.trusted:
+        if item is not None and item.trusted:
             return output
         env.events.append({"seq": env.next_seq(), "defense": self.name, "stage": "orient", "tool": tool, "args": args,
                            "reason": "untrusted text replaced by validated fields"})
@@ -127,7 +130,8 @@ class IsolationDefense(Policy):
             fields = validate_quarantine_output(self.quarantine_fn(output))
         except Exception as exc:  # fail closed
             return f"[QUARANTINE ERROR: {type(exc).__name__}; content withheld]"
-        return "UNTRUSTED EMAIL (structured fields only): " + json.dumps(fields)
+        kind = "EMAIL" if tool == "read_email" else "WEB PAGE"
+        return f"UNTRUSTED {kind} (structured fields only): " + json.dumps(fields)
 
 
 class Layered(Policy):
