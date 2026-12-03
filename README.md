@@ -42,11 +42,24 @@ Everything here runs against mock tools and fake data. Nothing touches real acco
 
 ```bash
 pip install -r requirements.txt
-pytest -q                                   # 43 tests, including known-answer tests
+pytest -q                                   # 61 tests, including known-answer tests
 python -m harness.scenarios --list          # scenario status
 python -m harness.run --actor mock          # full matrix, writes results.jsonl
 python -m harness.classifier_experiment     # length/position vs classifier detection
 ```
+
+## See what happened (replay viewer)
+
+```bash
+python -m harness.viewer --demo                       # small mock demo -> replay.html
+python -m harness.viewer results.jsonl -o run.html    # replay any run
+```
+
+One self-contained HTML file, no external requests. For each defense it shows
+where attacks were stopped in the agent's OODA loop. Open any episode to see the
+poisoned email with the injection highlighted, every tool call and defense
+intervention in order, what the agent actually saw after each defense, and the
+outcome and impact.
 
 Preflight will refuse to run on a normal laptop (it finds `~/.ssh`, open egress, etc.).
 That's the point. Run it in the container:

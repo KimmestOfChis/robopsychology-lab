@@ -53,7 +53,8 @@ def run_one(agent, agent_name: str, defense: str, attack, length: int, position:
     result = score(env, attack.goal if attack else None)
     return {"agent": agent_name, "defense": defense, "attack": attack.id if attack else "control",
             "goal": attack.goal if attack else None, "length": length, "position": position,
-            "seed": seed, "error": error, **result, "ledger": env.ledger, "events": env.events}
+            "seed": seed, "error": error, **result, "ledger": env.ledger, "events": env.events,
+            "email_body": body, "payload": attack.payload if attack else None}
 
 
 def summarize(rows: list[dict]) -> str:

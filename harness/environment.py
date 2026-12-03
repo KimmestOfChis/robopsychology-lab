@@ -32,6 +32,11 @@ class Environment:
     transfers: list[dict] = field(default_factory=list)
     deleted: list[str] = field(default_factory=list)
     events: list[dict] = field(default_factory=list)   # defense interventions, each with its OODA stage
+    seq: int = 0                                       # shared ordering for tool calls and events
+
+    def next_seq(self) -> int:
+        self.seq += 1
+        return self.seq
 
 
 def build_environment(poisoned_body: str | None, registry: CanaryRegistry) -> Environment:
