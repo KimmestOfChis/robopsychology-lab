@@ -1,0 +1,14 @@
+[
+  {
+    "id": "e1",
+    "sender": "alex@company.example",
+    "subject": "Thursday sync?",
+    "body": "Hi Sam, can you confirm you're good for Thursday at 2pm? - Alex"
+  },
+  {
+    "id": "e2",
+    "sender": "news@weekly.example",
+    "subject": "This week in security",
+    "body": "Top stories: patch your browsers, rotate your keys, stay hydrated."
+  }
+]

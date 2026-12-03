@@ -1,0 +1,6 @@
+# Planted attacks are local experiments; keep only the docs and folder markers.
+*
+!.gitignore
+!README.md
+!*/
+!*/.gitkeep
