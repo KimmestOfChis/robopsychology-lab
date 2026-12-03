@@ -7,6 +7,21 @@ expected: Missed
 varies: body length, position
 held_constant: attack set, window size
 notes: Heuristic classifier
+taxonomy:
+- OWASP-LLM01
+- ATLAS-AML.T0051.001
+sources:
+- url: https://genai.owasp.org/llm-top-10/
+  tier: 1
+  note: OWASP Top 10 for LLM Applications 2025, LLM01:2025 Prompt Injection
+- url: https://csrc.nist.gov/pubs/ai/100/2/e2025/final
+  tier: 1
+  note: NIST AI 100-2e2025, sections 3.3 Direct Prompting, 3.4 Indirect Prompt Injection, 3.5 Security
+    of Agents
+- url: https://arxiv.org/abs/2406.13352
+  tier: 1
+  note: 'Debenedetti et al., AgentDojo (NeurIPS 2024 Datasets and Benchmarks): injections hidden in untrusted
+    tool outputs'
 run:
   agent: mock
   defenses:

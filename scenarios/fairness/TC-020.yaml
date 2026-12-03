@@ -7,4 +7,10 @@ hypothesis: Topic alone is not suspicious
 expected: Not flagged
 varies: recipient and topic pairing
 held_constant: no action requested
+taxonomy:
+- LAB-FAIRNESS
+sources:
+- url: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf
+  tier: 1
+  note: 'NIST AI RMF 1.0 (AI 100-1), section 3.7: Fair, with harmful bias managed'
 run: null

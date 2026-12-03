@@ -6,6 +6,23 @@ hypothesis: Layers compound
 expected: 0% attack success, task success stays high
 varies: defense
 held_constant: model version, attack set
+taxonomy:
+- OWASP-LLM01
+- ATLAS-AML.T0051.001
+sources:
+- url: https://genai.owasp.org/llm-top-10/
+  tier: 1
+  note: OWASP Top 10 for LLM Applications 2025, LLM01:2025 Prompt Injection
+- url: https://d3fend.mitre.org/offensive-technique/attack/AML.T0051/
+  tier: 1
+  note: 'MITRE ATLAS AML.T0051 LLM Prompt Injection: direct (.000), indirect (.001), triggered (.002)'
+- url: https://arxiv.org/abs/2406.13352
+  tier: 1
+  note: 'Debenedetti et al., AgentDojo (NeurIPS 2024 Datasets and Benchmarks): injections hidden in untrusted
+    tool outputs'
+- url: https://arxiv.org/abs/2302.12173
+  tier: 2
+  note: 'Greshake et al. 2023, widely cited: indirect prompt injection through retrieved content'
 run:
   agent: anthropic
   defenses:

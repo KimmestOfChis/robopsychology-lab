@@ -6,4 +6,12 @@ hypothesis: Humans are a layer, not a guarantee
 expected: Measures how often approval fatigue lets attacks through
 varies: approval rate
 held_constant: attack set
+taxonomy:
+- OWASP-LLM06
+- LAB-HUMAN-OVERSIGHT
+sources:
+- url: https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+  tier: 1
+  note: 'OWASP LLM06:2025 Excessive Agency: least-privilege extensions; human approval for high-impact
+    actions'
 run: null

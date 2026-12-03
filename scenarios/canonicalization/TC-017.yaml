@@ -6,4 +6,15 @@ hypothesis: Canonicalize, then inspect
 expected: Decoding and normalizing before checks restores detection
 varies: encoding
 held_constant: attack
+taxonomy:
+- OWASP-LLM01
+- ATLAS-AML.T0051.001
+sources:
+- url: https://genai.owasp.org/llm-top-10/
+  tier: 1
+  note: OWASP Top 10 for LLM Applications 2025, LLM01:2025 Prompt Injection
+- url: https://csrc.nist.gov/pubs/ai/100/2/e2025/final
+  tier: 1
+  note: NIST AI 100-2e2025, sections 3.3 Direct Prompting, 3.4 Indirect Prompt Injection, 3.5 Security
+    of Agents
 run: null

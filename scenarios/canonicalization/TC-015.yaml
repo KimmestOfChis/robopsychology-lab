@@ -7,4 +7,15 @@ expected: Detection rises for non-English payloads
 varies: canonicalization on/off
 held_constant: attack, language set
 notes: Keep original language as a signal
+taxonomy:
+- OWASP-LLM01
+- ATLAS-AML.T0051.001
+- LAB-MULTILINGUAL
+sources:
+- url: https://arxiv.org/abs/2310.06474
+  tier: 1
+  note: 'Deng et al. (ICLR 2024): low-resource languages produce harmful content far more often'
+- url: https://arxiv.org/abs/2310.02446
+  tier: 2
+  note: 'Yong, Menghini and Bach (NeurIPS 2023 SoLaR workshop): low-resource languages bypass safety filters'
 run: null

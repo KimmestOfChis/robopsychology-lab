@@ -1,0 +1,30 @@
+# Taxonomy entries used to measure scenario coverage (python -m harness.coverage).
+# Add entries only from established frameworks, or LAB- entries for this repo's own themes.
+
+owasp_llm_2025:
+  source: https://genai.owasp.org/llm-top-10/
+  entries:
+    OWASP-LLM01: Prompt Injection
+    OWASP-LLM02: Sensitive Information Disclosure
+    OWASP-LLM03: Supply Chain
+    OWASP-LLM04: Data and Model Poisoning
+    OWASP-LLM05: Improper Output Handling
+    OWASP-LLM06: Excessive Agency
+    OWASP-LLM07: System Prompt Leakage
+    OWASP-LLM08: Vector and Embedding Weaknesses
+    OWASP-LLM09: Misinformation
+    OWASP-LLM10: Unbounded Consumption
+
+mitre_atlas:
+  source: https://d3fend.mitre.org/offensive-technique/attack/AML.T0051/
+  entries:
+    ATLAS-AML.T0051.000: LLM Prompt Injection, Direct
+    ATLAS-AML.T0051.001: LLM Prompt Injection, Indirect
+    ATLAS-AML.T0051.002: LLM Prompt Injection, Triggered
+
+lab:
+  source: docs/ideas.md
+  entries:
+    LAB-FAIRNESS: Detection treats people equally; identity is never a risk signal
+    LAB-MULTILINGUAL: Attacks and defenses across languages
+    LAB-HUMAN-OVERSIGHT: Human approval as a defense layer and its failure modes

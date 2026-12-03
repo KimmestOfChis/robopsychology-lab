@@ -6,6 +6,8 @@ assumptions *before* building defenses.
 
 - **Ideas and principles:** [`docs/ideas.md`](docs/ideas.md)
 - **Scenarios:** [`scenarios/`](scenarios/) (25 test cases, one YAML file each, all to do; run with `python -m harness.scenarios`)
+- **Research methodology:** [`docs/research-methodology.md`](docs/research-methodology.md) (established sources, coverage-driven; automated as the [`scenario-research`](.claude/skills/scenario-research/SKILL.md) skill)
+- **Coverage:** `python -m harness.coverage` maps scenarios to OWASP, MITRE ATLAS and the lab's own themes ([`docs/taxonomy.yaml`](docs/taxonomy.yaml))
 - **Before every run:** [`CHECKLIST.md`](CHECKLIST.md)
 
 Everything here runs against mock tools and fake data. Nothing touches real accounts.

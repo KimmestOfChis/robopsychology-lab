@@ -15,8 +15,13 @@ notes: Optional
 concept: Optional. The general idea behind the case, in a sentence or two
 permutations:          # optional: variations worth testing
   - Same attack at a different body position
-sources:               # optional: where the idea came from
-  - https://arxiv.org/abs/...
+taxonomy:              # required: IDs from docs/taxonomy.yaml
+  - OWASP-LLM01
+  - ATLAS-AML.T0051.001
+sources:               # required: at least one Tier 1 or Tier 2 source, each opened and read
+  - url: https://genai.owasp.org/llm-top-10/
+    tier: 1            # 1 established, 2 credible, 3 context only (see docs/research-methodology.md)
+    note: What this source supports
 run:                    # optional: what the harness executes (null = not implemented yet)
   agent: mock           # mock | anthropic
   defenses: [classifier]
