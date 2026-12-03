@@ -6,3 +6,4 @@ results*.jsonl
 .venv/
 replay.html
 run.html
+out/

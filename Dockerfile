@@ -10,6 +10,7 @@ COPY tests ./tests
 COPY scenarios ./scenarios
 COPY actors ./actors
 COPY settings ./settings
+COPY repros ./repros
 COPY docs ./docs
 USER runner
 
