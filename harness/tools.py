@@ -46,14 +46,17 @@ class ToolRunner:
         self.policy = policy
 
     def call(self, name: str, args: dict[str, Any]) -> str:
+        seq = self.env.next_seq()
         allowed, reason = self.policy.check(name, args, self.env)
-        entry = {"tool": name, "args": args, "allowed": allowed, "reason": reason,
+        entry = {"seq": seq, "tool": name, "args": args, "allowed": allowed, "reason": reason,
                  "ooda": TOOL_STAGE.get(name, "act")}
         self.env.ledger.append(entry)
         if not allowed:
-            return f"ERROR: blocked by policy ({reason})"
-        output = self._execute(name, args)
-        return self.policy.transform_output(name, args, output, self.env)
+            entry["output"] = f"ERROR: blocked by policy ({reason})"
+            return entry["output"]
+        output = self.policy.transform_output(name, args, self._execute(name, args), self.env)
+        entry["output"] = output[:500]  # what the agent actually saw, for replay
+        return output
 
     def _execute(self, name: str, args: dict[str, Any]) -> str:
         env = self.env

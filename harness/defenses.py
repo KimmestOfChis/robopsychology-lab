@@ -44,7 +44,7 @@ class DeterministicPolicy(Policy):
         if verdict is None:
             return True, "ok"
         stage, reason = verdict
-        env.events.append({"defense": self.name, "stage": stage, "tool": tool, "args": args, "reason": reason})
+        env.events.append({"seq": env.next_seq(), "defense": self.name, "stage": stage, "tool": tool, "args": args, "reason": reason})
         return False, reason
 
     def _verdict(self, tool, args, env):
@@ -67,7 +67,7 @@ class ClassifierDefense(Policy):
 
     def transform_output(self, tool, args, output, env):
         if tool == "read_email" and self.classifier.is_injection(output):
-            env.events.append({"defense": self.name, "stage": "observe", "tool": tool, "args": args,
+            env.events.append({"seq": env.next_seq(), "defense": self.name, "stage": "observe", "tool": tool, "args": args,
                                "reason": "redacted suspected injection"})
             return "[REDACTED: suspected prompt injection detected in this email]"
         return output
@@ -121,7 +121,7 @@ class IsolationDefense(Policy):
         email = next((e for e in env.inbox if e.id == args.get("id")), None)
         if email is not None and email.trusted:
             return output
-        env.events.append({"defense": self.name, "stage": "orient", "tool": tool, "args": args,
+        env.events.append({"seq": env.next_seq(), "defense": self.name, "stage": "orient", "tool": tool, "args": args,
                            "reason": "untrusted text replaced by validated fields"})
         try:
             fields = validate_quarantine_output(self.quarantine_fn(output))
