@@ -4,7 +4,8 @@
 
 Safe AI can't come from a few experts at labs alone. It comes from distributed understanding and policy, backed by enough technical depth to turn what people on the ground see into tests, safeguards and rules.
 
-- **Safety is emergent.** Failures come from interactions between models, people, workflows and incentives, not from one model in isolation. Test the system, not just the model.
+- **Misalignment is emergent.** LLM behavior emerges from training, prompts, tools, people and other agents, so failures emerge from those interactions too. Test the system in context, not just the model.
+- **Distributed knowledge and diverse perspectives are safety mechanisms.** Every new perspective is new test coverage; the edge cases nobody thought of are usually ones someone else lives with.
 - **Near-term and long-term risk are one continuum.** Weak oversight, speed-over-safety incentives and unexpected interactions show up at every scale.
 - **Never let the manipulable part enforce its own limits.** Prompt-level rules are guidance; hard limits live in code.
 - **Untrusted content can influence data, never control flow.**

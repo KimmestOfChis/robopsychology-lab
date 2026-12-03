@@ -10,6 +10,14 @@ assumptions *before* building defenses.
 
 Everything here runs against mock tools and fake data. Nothing touches real accounts.
 
+## First principles
+
+1. **Misalignment is emergent.** LLM behavior emerges from training, prompts, tools, people and other agents, so failures emerge from those interactions too. They can't all be predicted in advance. They have to be found by testing systems in context, not models in isolation.
+2. **So knowledge has to be distributed.** No single team, lab or discipline can imagine every edge case. Clinicians, security engineers, patients, policymakers and people with lived experience each see failures the others miss.
+3. **Diverse and unique perspectives are a safety mechanism, not a nicety.** Every new perspective is new test coverage. The edge cases nobody thought of are usually the ones someone else lives with every day.
+4. **Perspective needs technical depth to count.** An observation becomes protection only when it's turned into a test, a safeguard or a rule. This repo exists to make that translation concrete.
+5. **Share the work.** Tests, methods and failures are public here so that more people can add the cases we haven't thought of.
+
 ## What's in it
 
 | Piece | File | Role |
