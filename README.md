@@ -1,7 +1,9 @@
-# Agentic Security Lab
+# Robopsychology Lab
 
-A sandboxed harness for testing prompt injection attacks and layered defenses on
-tool-using AI agents, plus the ideas and test cases behind it. Built to test
+A lab for studying how AI agents behave under pressure: prompt injection,
+sycophancy, deception, sabotage, and the defenses around them. It's a sandboxed
+harness plus the framework, methodology and cited test scenarios behind it,
+named for Susan Calvin's profession in Asimov's *I, Robot*. Built to test
 assumptions *before* building defenses.
 
 - **Framework:** [`docs/framework.md`](docs/framework.md): actors (agent, adversary, principal), the agent's OODA loop and where each defense acts, and CIA-based impact

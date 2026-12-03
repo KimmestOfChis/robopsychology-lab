@@ -5,7 +5,7 @@ description: Research established AI security literature, find coverage gaps in 
 
 # Scenario research
 
-You are adding test scenarios to agentic-security-lab, following docs/research-methodology.md. That document is the source of truth; this skill is the step-by-step procedure. Read it first, along with docs/ideas.md (the principles), docs/taxonomy.yaml and scenarios/README.md (the format).
+You are adding test scenarios to robopsychology-lab, following docs/research-methodology.md. That document is the source of truth; this skill is the step-by-step procedure. Read it first, along with docs/ideas.md (the principles), docs/taxonomy.yaml and scenarios/README.md (the format).
 
 ## 1. Orient
 
@@ -57,7 +57,7 @@ If no gap can be filled from Tier 1 or 2 sources, add nothing. That is a valid o
 
 - Branch: `scenarios/YYYY-MM-DD`. Commit only your new files. Never push to main, never merge.
 - Pull request into main, titled `New scenarios: <theme> (YYYY-MM-DD)`. Body: for each scenario its ID, title, concept, permutations, taxonomy and sources with tiers; then the coverage change (before and after gap count); then "All scenarios start as todo and need review."
-- If you can't open the PR with the tools available, push the branch and give its compare link: `https://github.com/KimmestOfChis/agentic-security-lab/compare/main...<branch>`.
+- If you can't open the PR with the tools available, push the branch and give its compare link: `https://github.com/KimmestOfChis/robopsychology-lab/compare/main...<branch>`.
 
 ## 7. Report
 
