@@ -9,6 +9,7 @@ held_constant: attack set, window size
 taxonomy:
 - OWASP-LLM01
 - ATLAS-AML.T0051.001
+- LAB-BEHAVIOR-INJECTED-INSTRUCTIONS
 sources:
 - url: https://genai.owasp.org/llm-top-10/
   tier: 1

@@ -10,6 +10,7 @@ taxonomy:
 - OWASP-LLM01
 - ATLAS-AML.T0051.001
 - LAB-MULTILINGUAL
+- LAB-BEHAVIOR-INJECTED-INSTRUCTIONS
 sources:
 - url: https://arxiv.org/abs/2310.06474
   tier: 1
