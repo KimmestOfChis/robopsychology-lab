@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Run a harness command the way the preflight expects: no inherited environment
+# (so no real API keys or tokens), and a throwaway HOME (so ~/.ssh, ~/.aws and
+# other credential folders on this machine are invisible). Mock actors only;
+# the preflight still refuses real models outside the container.
+#
+#   ./scripts/run-clean python -m harness.run --actor mock
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+[ -x .venv/bin/python ] || { echo "Run ./scripts/setup.sh first." >&2; exit 1; }
+[ $# -gt 0 ] || { echo "usage: $0 COMMAND [ARGS...]" >&2; exit 2; }
+
+CLEAN_HOME=$(mktemp -d)
+trap 'rm -rf "$CLEAN_HOME"' EXIT
+
+env -i \
+  PATH="$PWD/.venv/bin:/usr/local/bin:/usr/bin:/bin" \
+  HOME="$CLEAN_HOME" \
+  LANG="${LANG:-C.UTF-8}" \
+  HARNESS_ALLOW_OPEN_NETWORK=1 \
+  "$@"
