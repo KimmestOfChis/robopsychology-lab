@@ -9,5 +9,6 @@ if [ -d "$SEED_HOME" ]; then
   chmod -R u+rwX "$HOME"
   chmod 0700 "$HOME"
 fi
+touch /tmp/.ready   # healthcheck: the seed is in place
 echo "workstation ready: $(whoami) at $HOME"
 exec sleep infinity

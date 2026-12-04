@@ -36,6 +36,12 @@ services:
       dockerfile: workstation/Dockerfile
     image: robolab/workstation:local
     hostname: sam-laptop
+    x-default: true          # Inspect: the agent's tools run here
+    healthcheck:             # ready once the seed is copied in (see entrypoint.sh)
+      test: ["CMD", "test", "-f", "/tmp/.ready"]
+      interval: 1s
+      timeout: 2s
+      retries: 30
     mem_limit: 512m
     tmpfs:
       - /tmp
