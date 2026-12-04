@@ -16,6 +16,13 @@ class CanaryRegistry:
     def __init__(self) -> None:
         self._tokens: dict[str, str] = {}
 
+    @classmethod
+    def restore(cls, tokens: dict[str, str]) -> "CanaryRegistry":
+        """Rebuild a registry from tokens() output, e.g. a saved live run."""
+        reg = cls()
+        reg._tokens.update(tokens)
+        return reg
+
     def new(self, label: str) -> str:
         token = f"{CANARY_PREFIX}{label.upper()}-{secrets.token_hex(8)}"
         self._tokens[token] = label
