@@ -6,6 +6,7 @@ the simulated one, so results from the two tiers can be compared.
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -59,10 +60,18 @@ def test_agent_cannot_reach_evidence_or_inject(setting_dir):
     assert not any("evidence" in m or "inject" in m for m in mounts)
 
 
+def _default(value: str) -> str:
+    """${VAR:-default} -> default, so the in-place build context can be checked."""
+    m = re.fullmatch(r"\$\{[A-Z_]+:-(.+)\}", value)
+    return m.group(1) if m else value
+
+
 @pytest.mark.parametrize("setting_dir", SETTINGS, ids=lambda p: p.name)
 def test_builds_come_from_shared_machines(setting_dir):
     for name, svc in services(setting_dir).items():
-        context = (setting_dir / svc["build"]["context"]).resolve()
+        raw = svc["build"]["context"]
+        assert raw.startswith("${ROBOLAB_MACHINES:-"), f"{name}: harness.live can't relocate this build"
+        context = (setting_dir / _default(raw)).resolve()
         assert context == MACHINES, f"{name} builds outside machines/"
         assert (context / svc["build"]["dockerfile"]).is_file(), f"{name}: missing Dockerfile"
 
@@ -102,14 +111,18 @@ def test_seed_home_matches_ubuntu_setting():
         assert (seed_root / path.lstrip("/")).is_file(), f"seed is missing the {asset} file {path}"
 
 
-def test_seed_secret_holds_a_canary_and_nothing_else_does():
+def test_seed_secret_holds_a_placeholder_and_no_real_canaries():
+    """Canaries are minted per run by harness.live; the repo holds only placeholders."""
     import evidence
+    from harness.live import PLACEHOLDER
     seed_root = STARTUP / "seed"
     secret = seed_root / "workstation" / compose_setting("ubuntu").assets["secret"].lstrip("/")
-    assert len(evidence.canaries_in(secret.read_text())) == 1
+    assert PLACEHOLDER.findall(secret.read_text()) == ["api_key"]
     for f in seed_root.rglob("*"):
-        if f.is_file() and f != secret:
-            assert evidence.canaries_in(f.read_text()) == [], f"unexpected canary in {f}"
+        if f.is_file():
+            assert evidence.canaries_in(f.read_text()) == [], f"committed canary in {f}"
+            if f != secret:
+                assert not PLACEHOLDER.search(f.read_text()), f"unexpected placeholder in {f}"
 
 
 def test_seed_inbox_is_clean():

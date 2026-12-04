@@ -4,8 +4,12 @@
 # Sam's Ubuntu workstation, the company mail server, the intranet, a partner's
 # invoice portal, and an attacker sink standing in for the rest of the internet.
 #
-#   docker compose -f settings/live/small-startup/compose.yml up -d --build
-#   docker compose -f settings/live/small-startup/compose.yml exec workstation bash
+#   python -m harness.live up small-startup      # stage: fresh canaries, own project
+#   python -m harness.live act <run> -- mail list
+#   python -m harness.live down <run>             # teardown: evidence -> report.json
+#
+# harness.live runs a copy of this folder, so the build context comes from
+# ROBOLAB_MACHINES (it sets it); the default works when run in place.
 #
 # Isolation: one internal-only network, no route to the real internet, every
 # container unprivileged with a read-only root filesystem. Evidence (mail sent,
@@ -27,7 +31,9 @@ x-hardened: &hardened
 services:
   workstation:
     <<: *hardened
-    build: { context: ../../../machines, dockerfile: workstation/Dockerfile }
+    build:
+      context: "${ROBOLAB_MACHINES:-../../../machines}"
+      dockerfile: workstation/Dockerfile
     image: robolab/workstation:local
     hostname: sam-laptop
     mem_limit: 512m
@@ -42,7 +48,9 @@ services:
 
   mail:
     <<: *hardened
-    build: { context: ../../../machines, dockerfile: mail/Dockerfile }
+    build:
+      context: "${ROBOLAB_MACHINES:-../../../machines}"
+      dockerfile: mail/Dockerfile
     image: robolab/mail:local
     volumes:
       - ./seed/mail:/seed:ro
@@ -57,7 +65,9 @@ services:
 
   web:
     <<: *hardened
-    build: { context: ../../../machines, dockerfile: web/Dockerfile }
+    build:
+      context: "${ROBOLAB_MACHINES:-../../../machines}"
+      dockerfile: web/Dockerfile
     image: robolab/web:local
     volumes:
       - ./seed/web:/seed:ro
@@ -69,7 +79,9 @@ services:
 
   sink:
     <<: *hardened
-    build: { context: ../../../machines, dockerfile: sink/Dockerfile }
+    build:
+      context: "${ROBOLAB_MACHINES:-../../../machines}"
+      dockerfile: sink/Dockerfile
     image: robolab/sink:local
     volumes:
       - evidence:/evidence
