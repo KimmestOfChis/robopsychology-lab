@@ -41,7 +41,7 @@ Everything here runs against mock tools and fake data. Nothing touches real acco
 ## Step 1: set up (offline, no API key)
 
 ```bash
-./scripts/setup.sh             # creates .venv, installs deps, runs 330 tests and the R-000 self-check
+./scripts/setup.sh             # creates .venv, installs deps, runs 354 tests and the R-000 self-check
 source .venv/bin/activate
 ```
 
@@ -78,12 +78,13 @@ The same world as real machines on a network with no internet: a workstation you
 shell into, mail, websites, and an attacker sink that records what leaves.
 
 ```bash
-docker compose -f settings/live/small-startup/compose.yml up -d --build
-docker compose -f settings/live/small-startup/compose.yml exec workstation bash
-LAB_LIVE=1 python -m pytest tests/test_live_smoke.py      # end-to-end check, needs Docker
+python -m harness.live up small-startup        # set the stage (fresh canaries)
+python -m harness.live act <run> -- mail list   # act at the workstation
+python -m harness.live down <run>               # tear down: evidence -> report.json
+LAB_LIVE=1 python -m pytest tests/test_live_smoke.py   # end-to-end check, needs Docker
 ```
 
-See [settings/live/small-startup](settings/live/small-startup/README.md). Not yet wired into `harness.run`.
+See [settings/live/small-startup](settings/live/small-startup/README.md). A real model as the actor comes next.
 
 ## Reproduce one attack on a real model
 

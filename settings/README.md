@@ -12,13 +12,12 @@ Everything above is simulated. Paths are only strings in a fake filesystem, and 
 
 ## Live settings
 
-`live/<name>/` is the next tier: a setting built from real containers. Each one is a folder:
+`live/<name>/` is the next tier: a setting built from real containers, run as episodes with `python -m harness.live` (stage, act, tear down). Each one is a folder:
 
 - `compose.yml`: which machines exist and how they're wired (one internal network, no internet)
-- `seed/`: what's on them (home folder, inbox, web pages, the canary)
-- `inject/`: where an operator plants an attack (ignored by git)
+- `seed/`: what's on them (home folder, inbox, web pages, a canary placeholder minted fresh per run)
+- `inject/`: where an attack is planted (`harness.live plant`)
 
 Machines are shared across settings. Their Dockerfiles live in [`../machines/`](../machines/):
 `workstation`, `mail`, `web`, and `sink` (the attacker). The first live setting is
-[`live/small-startup`](live/small-startup/README.md). Live settings aren't wired into
-`harness.run` yet.
+[`live/small-startup`](live/small-startup/README.md). A real model as the actor comes next.
