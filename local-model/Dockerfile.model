@@ -1,0 +1,25 @@
+# Model server: Ollama serving OpenAI's open-weight gpt-oss, as an unprivileged user.
+# The lockdown itself (no network, read-only, no capabilities) is in compose.yaml:
+# most controls apply when a container runs, not when its image is built.
+#
+# Pin the base image by digest once you've pulled it:
+#   docker pull ollama/ollama:latest
+#   docker inspect --format '{{index .RepoDigests 0}}' ollama/ollama:latest
+# then replace the FROM line with ollama/ollama@sha256:<digest>.
+FROM ollama/ollama:latest
+
+# A dedicated user with no login shell. /models is created here, owned by that user,
+# so the named volume mounted there starts out with the right owner.
+RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin modelsvc \
+ && mkdir -p /models \
+ && chown 10001:10001 /models
+
+ENV OLLAMA_MODELS=/models \
+    OLLAMA_HOST=0.0.0.0:11434 \
+    OLLAMA_NOPRUNE=1 \
+    HOME=/home/modelsvc
+
+USER 10001
+EXPOSE 11434
+ENTRYPOINT ["/bin/ollama"]
+CMD ["serve"]
