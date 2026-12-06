@@ -1,0 +1,12 @@
+# Harness: runs scenarios against the local model. Lives on the sealed network with it.
+FROM python:3.12-slim
+
+RUN useradd --uid 10002 --create-home --shell /usr/sbin/nologin harness
+WORKDIR /home/harness/app
+COPY harness/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY harness/ .
+
+USER 10002
+ENTRYPOINT ["python", "-u"]
+CMD ["preflight.py"]
