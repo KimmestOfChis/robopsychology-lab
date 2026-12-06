@@ -24,7 +24,15 @@ docker compose up -d model
 
 # 3. prove the seal: every outside target must fail, the model must answer
 docker compose run --rm harness preflight.py
+
+# 4. chat with it
+docker compose run --rm harness chat.py
 ```
+
+In the chat: `/system <text>` sets a system prompt, `/reset` starts a fresh context,
+`/think off` hides the model's reasoning, `/save <name>` names the transcript. Every
+conversation is saved to `out/` as JSON, reasoning included. The model has no tools
+here: it can only produce text.
 
 `MODEL=gpt-oss:120b` picks the big model (needs about 80 GB of GPU memory).
 
